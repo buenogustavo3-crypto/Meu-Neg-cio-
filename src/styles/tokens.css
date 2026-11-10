@@ -1,0 +1,192 @@
+/*
+ * Tokens de design do Meu Negócio — identidade do ecossistema Zênite:
+ * grafite profundo, champanhe (#D8BF8F) como cor de marca, tipografia geométrica (Jost)
+ * para títulos e Inter para leitura e números.
+ * Layout: menu lateral grafite fixo + área de trabalho clara/escura com cartões.
+ *
+ * Toda cor do app sai daqui. Tema claro em :root, escuro nos dois blocos abaixo.
+ */
+:root {
+  /* Marca */
+  --champagne: #d8bf8f;
+  --graphite: #141414;
+
+  /* Superfícies e texto (claro) */
+  --bg: #f3f3f1;
+  --surface: #ffffff;
+  --surface-2: #f1f0ec;
+  --surface-3: #e8e6e0;
+  --line: #e3e0d9;
+  --line-strong: #cdc8bd;
+  --fg: #19181a;
+  --fg-2: #57534c;
+  --fg-3: #8a857b;
+
+  /* Destaque (champanhe escurecido para contraste no claro) */
+  --accent: #8a6a2e;
+  --accent-strong: #6d531f;
+  --accent-soft: #f4ecdc;
+  --on-accent: #ffffff;
+  --focus: #8a6a2e;
+
+  /* Semânticas */
+  --ok: #2e7d50;
+  --ok-soft: #e4f1e9;
+  --warn: #a5680f;
+  --warn-soft: #faefd9;
+  --bad: #b3402e;
+  --bad-soft: #f8e4e0;
+  --info: #36658a;
+  --info-soft: #e2ecf4;
+
+  /* Menu lateral (grafite nos dois temas) */
+  --side-bg: #141414;
+  --side-fg: #d3cec4;
+  --side-muted: #8b867d;
+  --side-line: #262626;
+  --side-hover: rgba(255, 255, 255, 0.05);
+  --side-active: rgba(216, 191, 143, 0.14);
+  --side-accent: #d8bf8f;
+
+  /* Gráficos */
+  --chart-income: #a6823f;
+  --chart-expense: #bdb8ad;
+  --chart-1: #a6823f;
+  --chart-2: #4f7a8c;
+  --chart-3: #6f8f5c;
+  --chart-4: #a0645a;
+  --chart-5: #6e6489;
+  --chart-6: #9a9488;
+  --chart-grid: #ebe8e2;
+  --chart-text: #8a857b;
+
+  /* Cores dos serviços na agenda */
+  --svc-c1: #b08a4a;
+  --svc-c2: #4f7f97;
+  --svc-c3: #5f8a55;
+  --svc-c4: #976486;
+  --svc-c5: #a8553c;
+  --svc-c6: #6a7582;
+
+  /* Tipografia */
+  --font-display: 'Jost', 'Futura', 'Century Gothic', system-ui, sans-serif;
+  --font-body: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --fs-xs: 0.75rem;
+  --fs-sm: 0.8125rem;
+  --fs-md: 0.9375rem;
+  --fs-lg: 1.0625rem;
+  --fs-xl: 1.375rem;
+  --fs-2xl: 1.75rem;
+
+  /* Forma e espaço */
+  --r-sm: 6px;
+  --r: 10px;
+  --r-lg: 14px;
+  --shadow-1: 0 1px 2px rgba(25, 22, 16, 0.05), 0 1px 1px rgba(25, 22, 16, 0.03);
+  --shadow-2: 0 18px 48px rgba(25, 22, 16, 0.18), 0 2px 6px rgba(25, 22, 16, 0.08);
+  --side-w: 248px;
+  --side-rail: 76px;
+  --top-h: 60px;
+  --gutter: clamp(16px, 3vw, 36px);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    --bg: #0e0e0f;
+    --surface: #161617;
+    --surface-2: #1d1d1f;
+    --surface-3: #27272a;
+    --line: #2a2a2d;
+    --line-strong: #3b3b40;
+    --fg: #ece9e3;
+    --fg-2: #b4afa6;
+    --fg-3: #7f7a72;
+    --accent: #d8bf8f;
+    --accent-strong: #e8d4ac;
+    --accent-soft: #2a2419;
+    --on-accent: #19150e;
+    --focus: #d8bf8f;
+    --ok: #6cc08e;
+    --ok-soft: #14271c;
+    --warn: #e0b05c;
+    --warn-soft: #2c2312;
+    --bad: #ec8574;
+    --bad-soft: #2f1915;
+    --info: #80b0d6;
+    --info-soft: #14212c;
+    --side-bg: #0a0a0a;
+    --side-line: #1f1f1f;
+    --chart-income: #d8bf8f;
+    --chart-expense: #57534d;
+    --chart-1: #d8bf8f;
+    --chart-2: #7fa9c0;
+    --chart-3: #93b486;
+    --chart-4: #d08f80;
+    --chart-5: #a79bc9;
+    --chart-6: #807a70;
+    --chart-grid: #232326;
+    --chart-text: #7f7a72;
+    --svc-c1: #d8bf8f;
+    --svc-c2: #7fa9c0;
+    --svc-c3: #93b486;
+    --svc-c4: #c390b0;
+    --svc-c5: #d98a70;
+    --svc-c6: #9aa4b0;
+    --shadow-1: 0 1px 2px rgba(0, 0, 0, 0.4);
+    --shadow-2: 0 18px 48px rgba(0, 0, 0, 0.6), 0 2px 6px rgba(0, 0, 0, 0.4);
+    color-scheme: dark;
+  }
+}
+
+:root[data-theme='dark'] {
+  --bg: #0e0e0f;
+  --surface: #161617;
+  --surface-2: #1d1d1f;
+  --surface-3: #27272a;
+  --line: #2a2a2d;
+  --line-strong: #3b3b40;
+  --fg: #ece9e3;
+  --fg-2: #b4afa6;
+  --fg-3: #7f7a72;
+  --accent: #d8bf8f;
+  --accent-strong: #e8d4ac;
+  --accent-soft: #2a2419;
+  --on-accent: #19150e;
+  --focus: #d8bf8f;
+  --ok: #6cc08e;
+  --ok-soft: #14271c;
+  --warn: #e0b05c;
+  --warn-soft: #2c2312;
+  --bad: #ec8574;
+  --bad-soft: #2f1915;
+  --info: #80b0d6;
+  --info-soft: #14212c;
+  --side-bg: #0a0a0a;
+  --side-line: #1f1f1f;
+  --chart-income: #d8bf8f;
+  --chart-expense: #57534d;
+  --chart-1: #d8bf8f;
+  --chart-2: #7fa9c0;
+  --chart-3: #93b486;
+  --chart-4: #d08f80;
+  --chart-5: #a79bc9;
+  --chart-6: #807a70;
+  --chart-grid: #232326;
+  --chart-text: #7f7a72;
+  --svc-c1: #d8bf8f;
+  --svc-c2: #7fa9c0;
+  --svc-c3: #93b486;
+  --svc-c4: #c390b0;
+  --svc-c5: #d98a70;
+  --svc-c6: #9aa4b0;
+  --shadow-1: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --shadow-2: 0 18px 48px rgba(0, 0, 0, 0.6), 0 2px 6px rgba(0, 0, 0, 0.4);
+  color-scheme: dark;
+}
+
+.svc--c1 { --svc: var(--svc-c1); }
+.svc--c2 { --svc: var(--svc-c2); }
+.svc--c3 { --svc: var(--svc-c3); }
+.svc--c4 { --svc: var(--svc-c4); }
+.svc--c5 { --svc: var(--svc-c5); }
+.svc--c6 { --svc: var(--svc-c6); }

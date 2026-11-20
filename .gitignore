@@ -1,5 +1,9 @@
 node_modules
 dist
+dist-previa
+coverage
+playwright-report
+test-results
 .env
 .env.*
 !.env.example

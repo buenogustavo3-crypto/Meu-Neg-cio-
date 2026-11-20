@@ -6,16 +6,16 @@ import { PaymentDialog } from '@/features/finance/TransactionForm';
 import { Badge, Button, Card, CardHeader, Chip, EmptyState, PageHeader, SearchInput, Select, StatCard, useFeedback } from '@/components/ui';
 import { DonutChart } from '@/components/charts/Charts';
 import { Icon } from '@/components/icons';
-import { addMonths, formatDate, inRange, monthKey, monthLabel, monthRange, todayISO } from '@/lib/dates';
+import { addMonths, formatDate, monthKey, monthLabel, monthRange, todayISO } from '@/lib/dates';
 import { capitalize, matches, money, PAYMENT_METHODS } from '@/lib/format';
 import { txStatusInfo } from '@/lib/labels';
-import { byId, expensesByCategory, periodSummary } from '@/lib/metrics';
+import { belongsToMonthView, byId, expensesByCategory, periodSummary } from '@/lib/metrics';
 
 type TypeFilter = 'todos' | TxType;
 type StatusFilter = 'todos' | 'pago' | 'pendente' | 'vencido';
 
 export function FinancePage() {
-  const { data, remove, markTransactionPaid } = useStore();
+  const { data, removeTransaction, markTransactionPaid } = useStore();
   const forms = useForms();
   const { toast, confirm } = useFeedback();
   const today = todayISO();
@@ -29,16 +29,20 @@ export function FinancePage() {
 
   const { start, end } = monthRange(month);
   const clients = byId(data.clients);
-  const summary = useMemo(() => periodSummary(data.transactions, start, end, today), [data.transactions, start, end, today]);
+  const summary = useMemo(() => periodSummary(data.transactions, start, end), [data.transactions, start, end]);
   const expenseCats = useMemo(() => expensesByCategory(data.transactions, start, end), [data.transactions, start, end]);
 
-  /** Pertence ao mês: pagos pela data do pagamento, pendentes pelo vencimento. No mês atual, inclui vencidos antigos. */
-  const inMonth = (t: Transaction) =>
-    (t.status === 'pago' && t.paidDate && inRange(t.paidDate, start, end)) ||
-    (t.status === 'pendente' && inRange(t.dueDate, start, end)) ||
-    (t.status === 'pendente' && month === currentKey && t.dueDate < start);
-
-  const monthTx = useMemo(() => data.transactions.filter(inMonth), [data.transactions, start, end, month, currentKey]);
+  // Mesma regra para a lista e para os cartões "A receber" e "A pagar": os números sempre batem com o que está listado.
+  const monthTx = useMemo(() => data.transactions.filter((t) => belongsToMonthView(t, month, currentKey)), [data.transactions, month, currentKey]);
+  const pendingIn = (kind: TxType) => {
+    const items = monthTx.filter((t) => t.type === kind && t.status === 'pendente');
+    const overdue = items.filter((t) => t.dueDate < today);
+    const sum = (list: Transaction[]) => list.reduce((s, t) => s + t.amountCents, 0);
+    return { total: sum(items), overdue: sum(overdue), overdueCount: overdue.length };
+  };
+  const receivable = pendingIn('receita');
+  const payable = pendingIn('despesa');
+  const pendingHint = month === currentKey ? 'Pendentes até o fim do mês' : 'Pendentes com vencimento no mês';
 
   const list = monthTx
     .filter((t) => {
@@ -63,15 +67,15 @@ export function FinancePage() {
       body: (
         <p>
           “{t.description}” de {money(t.amountCents)} será apagado.
-          {t.appointmentId ? ' O agendamento ligado a ele continua na agenda.' : ''}
+          {t.appointmentId ? ' O atendimento ligado a ele continua na agenda, e o recebimento pode ser registrado de novo por lá.' : ''}
         </p>
       ),
       confirmLabel: 'Excluir',
       tone: 'danger',
     });
     if (ok) {
-      remove('transactions', t.id);
-      toast('Lançamento excluído.', 'info');
+      const result = removeTransaction(t.id);
+      toast(result.ok ? 'Lançamento excluído.' : result.error, result.ok ? 'info' : 'bad');
     }
   }
 
@@ -103,10 +107,28 @@ export function FinancePage() {
           value={money(summary.incomePaid - summary.expensePaid)}
           icon="financeiro"
           tone={summary.incomePaid - summary.expensePaid >= 0 ? 'accent' : 'bad'}
-          hint={summary.incomePaid ? `Sobra de ${Math.round(((summary.incomePaid - summary.expensePaid) / summary.incomePaid) * 100)}% do que entrou` : undefined}
+          hint={
+            summary.incomePaid
+              ? summary.incomePaid >= summary.expensePaid
+                ? `Sobra de ${Math.round(((summary.incomePaid - summary.expensePaid) / summary.incomePaid) * 100)}% do que entrou`
+                : `Saiu ${Math.round(((summary.expensePaid - summary.incomePaid) / summary.incomePaid) * 100)}% a mais do que entrou`
+              : undefined
+          }
         />
-        <StatCard label="A receber" value={money(summary.receivable)} icon="clock" hint="Pendentes com vencimento no mês" />
-        <StatCard label="A pagar" value={money(summary.payable)} icon="clock" tone={overdueInMonth ? 'warn' : 'neutral'} hint={overdueInMonth ? `${overdueInMonth} vencido(s) sem baixa` : 'Pendentes com vencimento no mês'} />
+        <StatCard
+          label="A receber"
+          value={money(receivable.total)}
+          icon="clock"
+          tone={receivable.overdue ? 'warn' : 'neutral'}
+          hint={receivable.overdue ? `Inclui ${money(receivable.overdue)} em atraso` : pendingHint}
+        />
+        <StatCard
+          label="A pagar"
+          value={money(payable.total)}
+          icon="clock"
+          tone={payable.overdue ? 'warn' : 'neutral'}
+          hint={payable.overdueCount ? `Inclui ${payable.overdueCount} vencida(s) sem baixa` : pendingHint}
+        />
       </div>
 
       <div className="grid-2-1 grid--top">

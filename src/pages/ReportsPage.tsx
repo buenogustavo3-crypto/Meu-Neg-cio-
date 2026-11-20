@@ -2,9 +2,9 @@ import { useMemo, useState } from 'react';
 import { useStore } from '@/store/AppStore';
 import { Avatar, Button, Card, CardHeader, EmptyState, PageHeader, Segmented, StatCard, copyText, useFeedback } from '@/components/ui';
 import { AreaChart, BarChart, DonutChart, HBarList } from '@/components/charts/Charts';
-import { inRange, monthKey, monthLabel, monthRange, todayISO, weekday, WEEKDAYS_LONG } from '@/lib/dates';
+import { inRange, monthKey, monthLabel, monthRange, todayISO, weekday, weekdayName } from '@/lib/dates';
 import { integer, money, moneyCompact, PAYMENT_METHODS, percent, toCSV } from '@/lib/format';
-import { attendance, byId, lastMonths, monthlyTotals, newClientsByMonth, serviceRanking } from '@/lib/metrics';
+import { attendance, byId, closedMonthsAverage, lastMonths, monthlyTotals, newClientsByMonth, serviceRanking } from '@/lib/metrics';
 import type { PaymentMethod } from '@/types';
 
 type Period = '3' | '6' | '12';
@@ -16,12 +16,15 @@ export function ReportsPage() {
   const today = todayISO();
   const current = monthKey(today);
   const months = lastMonths(current, Number(period));
-  const start = monthRange(months[0]).start;
+  const firstMonth = months[0] ?? current;
+  const start = monthRange(firstMonth).start;
   const end = today;
 
   const totals = useMemo(() => monthlyTotals(data.transactions, months), [data.transactions, months.join()]);
   const income = totals.reduce((s, t) => s + t.income, 0);
   const expense = totals.reduce((s, t) => s + t.expense, 0);
+  // Média só com meses fechados: o mês corrente ainda está em andamento e puxaria a média para baixo.
+  const avgIncome = closedMonthsAverage(totals, current, (t) => t.income);
   const att = useMemo(() => attendance(data.appointments, start, end, today), [data.appointments, start, end, today]);
   const ranking = useMemo(() => serviceRanking(data.appointments, data.services, start, end), [data.appointments, data.services, start, end]);
   const serviceRevenue = ranking.reduce((s, r) => s + r.revenue, 0);
@@ -36,9 +39,12 @@ export function ReportsPage() {
   const byWeekday = useMemo(() => {
     const counts = Array(7).fill(0) as number[];
     data.appointments.forEach((a) => {
-      if (a.status === 'concluido' && inRange(a.date, start, end)) counts[weekday(a.date)] += 1;
+      if (a.status === 'concluido' && inRange(a.date, start, end)) {
+        const day = weekday(a.date);
+        counts[day] = (counts[day] ?? 0) + 1;
+      }
     });
-    return [1, 2, 3, 4, 5, 6, 0].map((d) => ({ label: WEEKDAYS_LONG[d], value: counts[d] })).filter((r) => r.value > 0);
+    return [1, 2, 3, 4, 5, 6, 0].map((d) => ({ label: weekdayName(d), value: counts[d] ?? 0 })).filter((r) => r.value > 0);
   }, [data.appointments, start, end]);
 
   const methods = useMemo(() => {
@@ -80,8 +86,8 @@ export function ReportsPage() {
         (t.income / 100).toFixed(2).replace('.', ','),
         (t.expense / 100).toFixed(2).replace('.', ','),
         (t.balance / 100).toFixed(2).replace('.', ','),
-        apptsPerMonth[i],
-        newClients[i],
+        apptsPerMonth[i] ?? 0,
+        newClients[i] ?? 0,
       ]),
     ];
     const ok = await copyText(toCSV(rows));
@@ -92,7 +98,7 @@ export function ReportsPage() {
     <div className="page">
       <PageHeader
         title="Relatórios"
-        description={`De ${monthLabel(months[0], true)} até hoje`}
+        description={`De ${monthLabel(firstMonth, true)} até hoje`}
         actions={
           <>
             <Segmented
@@ -113,12 +119,12 @@ export function ReportsPage() {
 
       {missingHistory && (
         <p className="notice notice--info small">
-          Os dados de demonstração começam em {monthLabel(months[firstWithData], true)}. Os meses anteriores aparecem zerados.
+          Os dados de demonstração começam em {monthLabel(months[firstWithData] ?? firstMonth, true)}. Os meses anteriores aparecem zerados.
         </p>
       )}
 
       <div className="stats stats--3">
-        <StatCard label="Faturamento" value={money(income)} icon="arrowDown" tone="ok" hint={`Média de ${money(Math.round(income / Math.max(1, months.length - Math.max(0, firstWithData))))} por mês`} />
+        <StatCard label="Faturamento" value={money(income)} icon="arrowDown" tone="ok" hint={avgIncome.months ? `Média de ${money(avgIncome.average)} por mês fechado (${avgIncome.months} ${avgIncome.months === 1 ? 'mês' : 'meses'})` : 'Ainda sem mês fechado no período'} />
         <StatCard label="Resultado (receitas − despesas)" value={money(income - expense)} icon="financeiro" tone={income - expense >= 0 ? 'accent' : 'bad'} hint={income ? `Margem de ${percent((income - expense) / income)}` : undefined} />
         <StatCard label="Atendimentos concluídos" value={integer(att.done)} icon="agenda" tone="info" hint={`Ticket médio de ${money(ticket)}`} />
         <StatCard label="Comparecimento" value={percent(att.rate)} icon="check" tone={att.rate >= 0.9 ? 'ok' : 'warn'} hint={`${att.noShow} faltas · ${att.canceled} cancelamentos`} />
@@ -127,13 +133,13 @@ export function ReportsPage() {
       </div>
 
       <Card>
-        <CardHeader title="Faturamento e resultado por mês" subtitle="Linha contínua: receitas recebidas · tracejada: resultado após despesas" />
+        <CardHeader title="Faturamento e resultado por mês" subtitle="Linha contínua: receitas recebidas · tracejada: resultado após despesas (abaixo de zero é prejuízo)" />
         <AreaChart
           ariaLabel="Gráfico de linha com faturamento e resultado mensal"
           labels={totals.map((t) => monthLabel(t.key))}
           series={[
             { label: 'Receitas', values: totals.map((t) => t.income), color: '--chart-income' },
-            { label: 'Resultado', values: totals.map((t) => Math.max(0, t.balance)), color: '--chart-2' },
+            { label: 'Resultado', values: totals.map((t) => t.balance), color: '--chart-2' },
           ]}
           format={money}
           formatAxis={moneyCompact}
@@ -223,8 +229,8 @@ export function ReportsPage() {
                   <td className="num">{money(t.income)}</td>
                   <td className="num">{money(t.expense)}</td>
                   <td className={`num strong ${t.balance < 0 ? 'text-bad' : ''}`}>{money(t.balance)}</td>
-                  <td className="num">{apptsPerMonth[i]}</td>
-                  <td className="num">{newClients[i]}</td>
+                  <td className="num">{apptsPerMonth[i] ?? 0}</td>
+                  <td className="num">{newClients[i] ?? 0}</td>
                 </tr>
               ))}
             </tbody>

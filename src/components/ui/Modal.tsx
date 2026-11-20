@@ -49,9 +49,9 @@ export function Modal({ open, title, subtitle, onClose, children, footer, size =
       }
       if (e.key === 'Tab') {
         const list = focusable();
-        if (!list.length) return;
         const firstEl = list[0];
         const lastEl = list[list.length - 1];
+        if (!firstEl || !lastEl) return;
         if (e.shiftKey && document.activeElement === firstEl) {
           e.preventDefault();
           lastEl.focus();

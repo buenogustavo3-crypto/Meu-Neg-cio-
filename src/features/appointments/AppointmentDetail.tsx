@@ -15,8 +15,11 @@ interface Props {
 }
 
 export function AppointmentDetail({ id, onClose, onEdit }: Props) {
-  const { data, setAppointmentStatus, completeAppointment, markTransactionPaid, remove } = useStore();
+  const { data, setAppointmentStatus, completeAppointment, markTransactionPaid, removeAppointment } = useStore();
   const { toast, confirm } = useFeedback();
+  /** Mostra a confirmação ou, se a operação foi recusada, o motivo. */
+  const report = (result: { ok: true } | { ok: false; error: string }, message: string, tone: 'ok' | 'info' = 'ok') =>
+    toast(result.ok ? message : result.error, result.ok ? tone : 'bad');
   const [paying, setPaying] = useState<null | 'complete' | 'pay'>(null);
   const appt = data.appointments.find((a) => a.id === id);
   if (!appt) return null;
@@ -48,10 +51,7 @@ export function AppointmentDetail({ id, onClose, onEdit }: Props) {
       cancelLabel: 'Manter',
       tone: 'danger',
     });
-    if (ok) {
-      setAppointmentStatus(appt!.id, 'cancelado');
-      toast('Agendamento cancelado.', 'info');
-    }
+    if (ok) report(setAppointmentStatus(appt!.id, 'cancelado'), 'Agendamento cancelado.', 'info');
   }
 
   async function del() {
@@ -60,17 +60,16 @@ export function AppointmentDetail({ id, onClose, onEdit }: Props) {
       body: (
         <p>
           Esta ação não pode ser desfeita.
-          {tx ? ' O lançamento financeiro ligado a ele continua no Financeiro.' : ''}
+          {tx ? ' O valor registrado no Financeiro continua lá, só sem o vínculo com este atendimento.' : ''}
         </p>
       ),
       confirmLabel: 'Excluir',
       tone: 'danger',
     });
-    if (ok) {
-      remove('appointments', appt!.id);
-      toast('Agendamento excluído.', 'info');
-      onClose();
-    }
+    if (!ok) return;
+    const result = removeAppointment(appt!.id);
+    report(result, 'Agendamento excluído.', 'info');
+    if (result.ok) onClose();
   }
 
   return (
@@ -116,19 +115,16 @@ export function AppointmentDetail({ id, onClose, onEdit }: Props) {
           {isOpen && (
             <div className="detail__actions">
               {appt.status === 'agendado' && (
-                <Button icon="check" onClick={() => { setAppointmentStatus(appt.id, 'confirmado'); toast('Presença confirmada.'); }}>Marcar como confirmado</Button>
+                <Button icon="check" onClick={() => report(setAppointmentStatus(appt.id, 'confirmado'), 'Presença confirmada.')}>Marcar como confirmado</Button>
               )}
               <Button variant="primary" icon="check" onClick={() => setPaying('complete')}>Concluir e receber</Button>
               <Button
-                onClick={() => {
-                  completeAppointment(appt.id, { paid: false });
-                  toast('Atendimento concluído. Valor lançado em A receber.', 'info');
-                }}
+                onClick={() => report(completeAppointment(appt.id, { paid: false }), 'Atendimento concluído. Valor lançado em A receber.', 'info')}
               >
                 Concluir sem receber agora
               </Button>
               <Button icon="message" onClick={copyReminder}>Copiar lembrete</Button>
-              <Button variant="ghost" onClick={() => { setAppointmentStatus(appt.id, 'faltou'); toast('Falta registrada.', 'info'); }}>Cliente faltou</Button>
+              <Button variant="ghost" onClick={() => report(setAppointmentStatus(appt.id, 'faltou'), 'Falta registrada.', 'info')}>Cliente faltou</Button>
               <Button variant="ghost" className="text-bad" onClick={cancel}>Cancelar</Button>
             </div>
           )}
@@ -139,9 +135,17 @@ export function AppointmentDetail({ id, onClose, onEdit }: Props) {
             </div>
           )}
 
+          {appt.status === 'concluido' && !tx && (
+            <div className="detail__actions">
+              <p className="muted small detail__note">Nenhum lançamento no Financeiro está ligado a este atendimento.</p>
+              <Button variant="primary" icon="check" onClick={() => setPaying('complete')}>Registrar recebimento</Button>
+              <Button onClick={() => report(completeAppointment(appt.id, { paid: false }), 'Valor lançado em A receber.', 'info')}>Lançar como a receber</Button>
+            </div>
+          )}
+
           {(appt.status === 'cancelado' || appt.status === 'faltou') && (
             <div className="detail__actions">
-              <Button icon="refresh" onClick={() => { setAppointmentStatus(appt.id, 'agendado'); toast('Agendamento reaberto.'); }}>Reabrir agendamento</Button>
+              <Button icon="refresh" onClick={() => report(setAppointmentStatus(appt.id, 'agendado'), 'Agendamento reaberto.')}>Reabrir agendamento</Button>
             </div>
           )}
         </div>
@@ -153,9 +157,8 @@ export function AppointmentDetail({ id, onClose, onEdit }: Props) {
           confirmLabel="Confirmar recebimento"
           onClose={() => setPaying(null)}
           onConfirm={(method) => {
-            if (paying === 'complete') completeAppointment(appt.id, { paid: true, method });
-            else if (tx) markTransactionPaid(tx.id, method);
-            toast('Recebimento registrado no Financeiro.');
+            if (paying === 'complete') report(completeAppointment(appt.id, { paid: true, method }), 'Recebimento registrado no Financeiro.');
+            else if (tx) report(markTransactionPaid(tx.id, method), 'Recebimento registrado no Financeiro.');
           }}
         />
       )}

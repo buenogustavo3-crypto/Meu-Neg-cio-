@@ -4,24 +4,13 @@
  */
 import { useId, useState, type ReactNode } from 'react';
 import { useElementWidth } from '@/hooks/useLayout';
+import { niceScale, scaleY } from './scale';
 
 export interface Series {
   label: string;
   values: number[];
   /** Nome de token CSS, ex.: "--chart-1" */
   color: string;
-}
-
-/** Arredonda o topo do eixo para um número "bonito" e devolve as marcas. */
-function niceScale(max: number, ticks = 4): number[] {
-  if (max <= 0) return [0, 1];
-  const raw = max / ticks;
-  const mag = Math.pow(10, Math.floor(Math.log10(raw)));
-  const step = [1, 2, 2.5, 5, 10].map((m) => m * mag).find((s) => s >= raw) ?? raw;
-  const top = Math.ceil(max / step) * step;
-  const out: number[] = [];
-  for (let v = 0; v <= top + step / 2; v += step) out.push(v);
-  return out;
 }
 
 interface ChartBaseProps {
@@ -62,23 +51,23 @@ const PAD = { top: 12, right: 8, bottom: 26, left: 56 };
 export function BarChart({ labels, series, height = 240, format, formatAxis = format, ariaLabel }: ChartBaseProps) {
   const [ref, width] = useElementWidth<HTMLDivElement>();
   const [hover, setHover] = useState<number | null>(null);
-  const max = Math.max(0, ...series.flatMap((s) => s.values));
-  const ticks = niceScale(max);
-  const top = ticks[ticks.length - 1];
+  const values = series.flatMap((s) => s.values);
+  const scale = niceScale(Math.min(0, ...values), Math.max(0, ...values));
   const innerW = width - PAD.left - PAD.right;
   const innerH = height - PAD.top - PAD.bottom;
   const band = innerW / Math.max(1, labels.length);
   const groupW = Math.min(band * 0.72, 22 * series.length + 8);
   const barW = (groupW - (series.length - 1) * 3) / series.length;
-  const y = (v: number) => PAD.top + innerH - (v / top) * innerH;
+  const y = (v: number) => scaleY(v, scale, PAD.top, innerH);
+  const zeroY = y(0);
   const showEvery = band < 34 ? Math.ceil(34 / band) : 1;
 
   return (
     <div className="chart" ref={ref}>
       <svg width={width} height={height} role="img" aria-label={ariaLabel}>
-        {ticks.map((t) => (
+        {scale.ticks.map((t) => (
           <g key={t}>
-            <line x1={PAD.left} x2={width - PAD.right} y1={y(t)} y2={y(t)} className="chart-grid" />
+            <line x1={PAD.left} x2={width - PAD.right} y1={y(t)} y2={y(t)} className={t === 0 && scale.min < 0 ? 'chart-zero' : 'chart-grid'} />
             <text x={PAD.left - 8} y={y(t)} className="chart-axis" textAnchor="end" dominantBaseline="middle">{formatAxis(t)}</text>
           </g>
         ))}
@@ -89,8 +78,8 @@ export function BarChart({ labels, series, height = 240, format, formatAxis = fo
               <rect x={PAD.left + band * i} y={PAD.top} width={band} height={innerH} fill="transparent" className={hover === i ? 'chart-band is-on' : 'chart-band'} />
               {series.map((s, k) => {
                 const v = s.values[i] ?? 0;
-                const h = Math.max(v > 0 ? 2 : 0, (v / top) * innerH);
-                return <rect key={s.label} x={gx + k * (barW + 3)} y={PAD.top + innerH - h} width={barW} height={h} rx={Math.min(4, barW / 2)} fill={`var(${s.color})`} />;
+                const h = Math.max(v !== 0 ? 2 : 0, Math.abs(zeroY - y(v)));
+                return <rect key={s.label} x={gx + k * (barW + 3)} y={v >= 0 ? zeroY - h : zeroY} width={barW} height={h} rx={Math.min(4, barW / 2)} fill={`var(${s.color})`} />;
               })}
               {i % showEvery === 0 && (
                 <text x={PAD.left + band * i + band / 2} y={height - 8} className="chart-axis" textAnchor="middle">{label}</text>
@@ -103,7 +92,7 @@ export function BarChart({ labels, series, height = 240, format, formatAxis = fo
         <Tooltip
           x={PAD.left + band * hover + band / 2}
           width={width}
-          title={labels[hover]}
+          title={labels[hover] ?? ''}
           rows={series.map((s) => (
             <span key={s.label} className="chart-tip__row">
               <i style={{ background: `var(${s.color})` }} />
@@ -121,14 +110,14 @@ export function AreaChart({ labels, series, height = 240, format, formatAxis = f
   const [ref, width] = useElementWidth<HTMLDivElement>();
   const gid = useId().replace(/[^a-zA-Z0-9]/g, '');
   const [hover, setHover] = useState<number | null>(null);
-  const max = Math.max(0, ...series.flatMap((s) => s.values));
-  const ticks = niceScale(max);
-  const top = ticks[ticks.length - 1];
+  const values = series.flatMap((s) => s.values);
+  const scale = niceScale(Math.min(0, ...values), Math.max(0, ...values));
   const innerW = width - PAD.left - PAD.right;
   const innerH = height - PAD.top - PAD.bottom;
   const step = labels.length > 1 ? innerW / (labels.length - 1) : 0;
   const x = (i: number) => PAD.left + step * i;
-  const y = (v: number) => PAD.top + innerH - (v / top) * innerH;
+  const y = (v: number) => scaleY(v, scale, PAD.top, innerH);
+  const zeroY = y(0);
   const showEvery = step < 40 ? Math.ceil(40 / Math.max(step, 1)) : 1;
 
   const onMove = (clientX: number, rect: DOMRect) => {
@@ -146,7 +135,10 @@ export function AreaChart({ labels, series, height = 240, format, formatAxis = f
         aria-label={ariaLabel}
         onMouseMove={(e) => onMove(e.clientX, e.currentTarget.getBoundingClientRect())}
         onMouseLeave={() => setHover(null)}
-        onTouchStart={(e) => onMove(e.touches[0].clientX, e.currentTarget.getBoundingClientRect())}
+        onTouchStart={(e) => {
+          const touch = e.touches[0];
+          if (touch) onMove(touch.clientX, e.currentTarget.getBoundingClientRect());
+        }}
       >
         <defs>
           {series.map((s, k) => (
@@ -156,15 +148,15 @@ export function AreaChart({ labels, series, height = 240, format, formatAxis = f
             </linearGradient>
           ))}
         </defs>
-        {ticks.map((t) => (
+        {scale.ticks.map((t) => (
           <g key={t}>
-            <line x1={PAD.left} x2={width - PAD.right} y1={y(t)} y2={y(t)} className="chart-grid" />
+            <line x1={PAD.left} x2={width - PAD.right} y1={y(t)} y2={y(t)} className={t === 0 && scale.min < 0 ? 'chart-zero' : 'chart-grid'} />
             <text x={PAD.left - 8} y={y(t)} className="chart-axis" textAnchor="end" dominantBaseline="middle">{formatAxis(t)}</text>
           </g>
         ))}
         {series.map((s, k) => {
           const pts = s.values.map((v, i) => `${x(i)},${y(v)}`);
-          const area = `M${x(0)},${y(0)} L${pts.join(' L')} L${x(s.values.length - 1)},${y(0)} Z`;
+          const area = `M${x(0)},${zeroY} L${pts.join(' L')} L${x(s.values.length - 1)},${zeroY} Z`;
           const last = s.values.length - 1;
           return (
             <g key={s.label}>
@@ -192,7 +184,7 @@ export function AreaChart({ labels, series, height = 240, format, formatAxis = f
         <Tooltip
           x={x(hover)}
           width={width}
-          title={labels[hover]}
+          title={labels[hover] ?? ''}
           rows={series.map((s) => (
             <span key={s.label} className="chart-tip__row">
               <i style={{ background: `var(${s.color})` }} />
@@ -253,10 +245,10 @@ export function DonutChart({ data, format, centerLabel, ariaLabel }: DonutProps)
             return seg;
           })}
         <text x={size / 2} y={size / 2 - 6} textAnchor="middle" className="donut__value">
-          {format(active !== null ? items[active].value : total)}
+          {format(active !== null ? (items[active]?.value ?? total) : total)}
         </text>
         <text x={size / 2} y={size / 2 + 14} textAnchor="middle" className="donut__label">
-          {active !== null ? items[active].label : centerLabel}
+          {active !== null ? (items[active]?.label ?? centerLabel) : centerLabel}
         </text>
       </svg>
       <ul className="donut__legend">

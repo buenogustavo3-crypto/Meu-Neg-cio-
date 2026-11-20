@@ -1,13 +1,15 @@
-import { ROUTES, type RouteKey } from '@/app/routes';
+import { hrefFor, ROUTES, type CurrentRoute, type RouteKey } from '@/app/routes';
 import { Icon } from '../icons';
 
 interface Props {
-  route: RouteKey;
+  route: CurrentRoute;
   onNavigate: (key: RouteKey) => void;
   open: boolean;
   onClose: () => void;
   businessName: string;
   badges: Partial<Record<RouteKey, number>>;
+  /** Mostra o aviso de dados fictícios só quando os dados são da demonstração. */
+  isDemo: boolean;
 }
 
 export function BrandMark({ size = 30 }: { size?: number }) {
@@ -19,7 +21,7 @@ export function BrandMark({ size = 30 }: { size?: number }) {
   );
 }
 
-export function Sidebar({ route, onNavigate, open, onClose, businessName, badges }: Props) {
+export function Sidebar({ route, onNavigate, open, onClose, businessName, badges, isDemo }: Props) {
   return (
     <>
       <div className={`scrim ${open ? 'is-on' : ''}`} onClick={onClose} aria-hidden="true" />
@@ -39,11 +41,13 @@ export function Sidebar({ route, onNavigate, open, onClose, businessName, badges
             {ROUTES.map((r) => (
               <li key={r.key}>
                 <a
-                  href={`#${r.key}`}
+                  href={hrefFor(r.key)}
                   className={`nav-item ${route === r.key ? 'is-active' : ''}`}
                   aria-current={route === r.key ? 'page' : undefined}
                   title={r.label}
                   onClick={(e) => {
+                    // Ctrl/Cmd+clique continua abrindo em nova aba.
+                    if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
                     e.preventDefault();
                     onNavigate(r.key);
                     onClose();
@@ -58,10 +62,12 @@ export function Sidebar({ route, onNavigate, open, onClose, businessName, badges
           </ul>
         </nav>
         <div className="sidebar__foot">
-          <div className="demo-note">
-            <Icon name="info" size={16} />
-            <span>Versão de demonstração com dados fictícios</span>
-          </div>
+          {isDemo && (
+            <div className="demo-note">
+              <Icon name="info" size={16} />
+              <span>Versão de demonstração com dados fictícios</span>
+            </div>
+          )}
           <span className="sidebar__signature">um produto Zênite</span>
         </div>
       </aside>

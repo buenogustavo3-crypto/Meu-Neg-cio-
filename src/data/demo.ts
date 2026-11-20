@@ -16,8 +16,8 @@ import type {
   Transaction,
 } from '@/types';
 import { addDays, addMonths, minToTime, monthKey, nowMinutes, timeToMin, todayISO, weekday } from '@/lib/dates';
+import { CURRENT_SCHEMA_VERSION } from './migrations';
 
-export const SCHEMA_VERSION = 1;
 
 /** Gerador pseudoaleatório com semente, para dados estáveis entre recargas. */
 function mulberry32(seed: number) {
@@ -97,9 +97,16 @@ const CLIENT_NAMES = [
 const TAG_POOL = ['VIP', 'Pacote mensal', 'Indicação', 'Pele sensível'];
 const METHODS: PaymentMethod[] = ['pix', 'pix', 'pix', 'cartao_credito', 'cartao_debito', 'dinheiro'];
 
+/** Item de uma lista que, por construção, existe. Falha alto se o gerador for alterado de forma incorreta. */
+function at<T>(list: readonly T[], index: number): T {
+  const item = list[index];
+  if (item === undefined) throw new Error(`Dados de demonstração: índice ${index} fora da lista.`);
+  return item;
+}
+
 export function buildDemoData(today = todayISO()): AppData {
   const rnd = mulberry32(20261110);
-  const pick = <T,>(arr: T[]): T => arr[Math.floor(rnd() * arr.length)];
+  const pick = <T,>(arr: readonly T[]): T => at(arr, Math.floor(rnd() * arr.length));
   const between = (a: number, b: number) => a + Math.floor(rnd() * (b - a + 1));
   let seq = 0;
   const id = (prefix: string) => `${prefix}-${String(++seq).padStart(5, '0')}`;
@@ -109,14 +116,14 @@ export function buildDemoData(today = todayISO()): AppData {
   const services: Service[] = SERVICE_SEED.map(({ weight: _w, ...s }) => ({ ...s, id: id('srv') }));
   const weighted: Service[] = [];
   SERVICE_SEED.forEach((s, i) => {
-    for (let k = 0; k < s.weight; k++) weighted.push(services[i]);
+    for (let k = 0; k < s.weight; k++) weighted.push(at(services, i));
   });
 
   const clients: Client[] = CLIENT_NAMES.map((name, i) => {
     const tags: string[] = [];
     if (rnd() < 0.18) tags.push(pick(TAG_POOL));
     if (rnd() < 0.08) tags.push(pick(TAG_POOL));
-    const first = name.split(' ')[0].toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+    const first = at(name.split(' '), 0).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
     return {
       id: id('cli'),
       name,
@@ -130,9 +137,9 @@ export function buildDemoData(today = todayISO()): AppData {
     };
   });
   // Algumas clientes recentes para o gráfico de novos clientes.
-  clients[3].createdAt = addDays(today, -12);
-  clients[11].createdAt = addDays(today, -4);
-  clients[20].createdAt = addDays(today, -26);
+  at(clients, 3).createdAt = addDays(today, -12);
+  at(clients, 11).createdAt = addDays(today, -4);
+  at(clients, 20).createdAt = addDays(today, -26);
 
   const appointments: Appointment[] = [];
   const transactions: Transaction[] = [];
@@ -151,7 +158,7 @@ export function buildDemoData(today = todayISO()): AppData {
     if (!eligible.length) continue;
 
     for (let n = 0; n < target; n++) {
-      const service = weighted[Math.floor(rnd() * weighted.length)];
+      const service = pick(weighted);
       if (cursor + service.durationMin > close) break;
       const client = pick(eligible);
       const start = cursor;
@@ -259,5 +266,13 @@ export function buildDemoData(today = todayISO()): AppData {
     status: 'pendente',
   });
 
-  return { schemaVersion: SCHEMA_VERSION, clients, services, appointments, transactions, settings };
+  return {
+    schemaVersion: CURRENT_SCHEMA_VERSION,
+    meta: { origin: 'demo', createdAt: new Date().toISOString() },
+    clients,
+    services,
+    appointments,
+    transactions,
+    settings,
+  };
 }

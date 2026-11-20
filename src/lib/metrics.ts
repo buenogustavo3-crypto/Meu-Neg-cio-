@@ -1,8 +1,12 @@
 /**
  * Cálculos de negócio (funções puras, fáceis de testar e de reaproveitar no backend).
- * O financeiro usa regime de caixa: receita e despesa contam na data em que foram pagas.
+ *
+ * Regras do financeiro:
+ * - Realizado (regime de caixa): receita e despesa contam na data em que foram pagas (paidDate).
+ * - Previsto: pendências contam pela data de vencimento (dueDate).
+ * - Cada lançamento entra uma única vez em cada total. Nunca some dois totais que possam conter o mesmo lançamento.
  */
-import type { Appointment, Client, ID, Service, Transaction } from '@/types';
+import type { Appointment, Client, ID, Service, Transaction, TxType } from '@/types';
 import { addMonths, inRange, monthKey, monthRange } from './dates';
 
 export interface MonthTotals {
@@ -31,37 +35,87 @@ export function lastMonths(currentKey: string, count: number): string[] {
   return Array.from({ length: count }, (_, i) => addMonths(currentKey, i - count + 1));
 }
 
+/** Resumo de um período. Para pendências vencidas de outros períodos, use `openAmounts`. */
 export interface PeriodSummary {
+  /** Receitas efetivamente recebidas no período (pela data de pagamento). */
   incomePaid: number;
+  /** Despesas efetivamente pagas no período (pela data de pagamento). */
   expensePaid: number;
+  /** Receitas pendentes com vencimento dentro do período. */
   receivable: number;
+  /** Despesas pendentes com vencimento dentro do período. */
   payable: number;
-  overdueReceivable: number;
-  overduePayable: number;
 }
 
-export function periodSummary(transactions: Transaction[], start: string, end: string, today: string): PeriodSummary {
-  const s: PeriodSummary = { incomePaid: 0, expensePaid: 0, receivable: 0, payable: 0, overdueReceivable: 0, overduePayable: 0 };
+export function periodSummary(transactions: Transaction[], start: string, end: string): PeriodSummary {
+  const s: PeriodSummary = { incomePaid: 0, expensePaid: 0, receivable: 0, payable: 0 };
   for (const t of transactions) {
     if (t.status === 'pago' && t.paidDate && inRange(t.paidDate, start, end)) {
       if (t.type === 'receita') s.incomePaid += t.amountCents;
       else s.expensePaid += t.amountCents;
-    }
-    if (t.status === 'pendente' && inRange(t.dueDate, start, end)) {
+    } else if (t.status === 'pendente' && inRange(t.dueDate, start, end)) {
       if (t.type === 'receita') s.receivable += t.amountCents;
       else s.payable += t.amountCents;
-    }
-    if (t.status === 'pendente' && t.dueDate < today) {
-      if (t.type === 'receita') s.overdueReceivable += t.amountCents;
-      else s.overduePayable += t.amountCents;
     }
   }
   return s;
 }
 
-export function monthSummary(transactions: Transaction[], key: string, today: string): PeriodSummary {
+export function monthSummary(transactions: Transaction[], key: string): PeriodSummary {
   const { start, end } = monthRange(key);
-  return periodSummary(transactions, start, end, today);
+  return periodSummary(transactions, start, end);
+}
+
+export interface OpenAmounts {
+  /** Soma das pendências com vencimento até a data limite (inclui as vencidas). */
+  total: number;
+  /** Parte do total que já venceu (vencimento antes de hoje). */
+  overdue: number;
+  count: number;
+  overdueCount: number;
+}
+
+/**
+ * Valores em aberto (pendentes) de um tipo, com vencimento até `upTo`.
+ * Cada lançamento entra uma única vez; `overdue` é um subconjunto de `total`, nunca um valor a somar.
+ */
+export function openAmounts(transactions: Transaction[], type: TxType, upTo: string, today: string): OpenAmounts {
+  const r: OpenAmounts = { total: 0, overdue: 0, count: 0, overdueCount: 0 };
+  for (const t of transactions) {
+    if (t.type !== type || t.status !== 'pendente' || t.dueDate > upTo) continue;
+    r.total += t.amountCents;
+    r.count += 1;
+    if (t.dueDate < today) {
+      r.overdue += t.amountCents;
+      r.overdueCount += 1;
+    }
+  }
+  return r;
+}
+
+/**
+ * Se um lançamento aparece na visão de um mês do Financeiro.
+ * Pagos aparecem no mês do pagamento; pendentes, no mês do vencimento.
+ * No mês atual também aparecem as pendências vencidas de meses anteriores, para não sumirem de vista.
+ */
+export function belongsToMonthView(t: Transaction, viewKey: string, currentKey: string): boolean {
+  const { start, end } = monthRange(viewKey);
+  if (t.status === 'pago') return !!t.paidDate && inRange(t.paidDate, start, end);
+  if (inRange(t.dueDate, start, end)) return true;
+  return viewKey === currentKey && t.dueDate < start;
+}
+
+/**
+ * Média mensal considerando apenas meses fechados: exclui o mês corrente (ainda parcial)
+ * e os meses anteriores ao primeiro movimento registrado.
+ */
+export function closedMonthsAverage(totals: MonthTotals[], currentKey: string, pick: (t: MonthTotals) => number): { average: number; months: number } {
+  const closed = totals.filter((t) => t.key < currentKey);
+  const first = closed.findIndex((t) => t.income !== 0 || t.expense !== 0);
+  if (first < 0) return { average: 0, months: 0 };
+  const considered = closed.slice(first);
+  const sum = considered.reduce((s, t) => s + pick(t), 0);
+  return { average: Math.round(sum / considered.length), months: considered.length };
 }
 
 export interface ClientStats {

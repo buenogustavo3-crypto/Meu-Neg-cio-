@@ -1,12 +1,13 @@
 import { useState, type FormEvent } from 'react';
-import type { AppData, BusinessSettings, ThemePreference, Weekday } from '@/types';
-import { useStore } from '@/store/AppStore';
-import { Badge, Button, Card, CardHeader, MoneyInput, PageHeader, Select, Switch, TextArea, TextInput, copyText, useFeedback } from '@/components/ui';
+import type { BusinessSettings, ThemePreference, Weekday } from '@/types';
+import { useStore, type ActionResult } from '@/store/AppStore';
+import { Badge, Button, Card, CardHeader, MoneyInput, PageHeader, ProgressBar, Select, Switch, TextArea, TextInput, copyText, useFeedback } from '@/components/ui';
 import { Icon, type IconName } from '@/components/icons';
-import { formatDate, todayISO, WEEKDAYS_LONG } from '@/lib/dates';
+import { formatDate, todayISO, weekdayName } from '@/lib/dates';
 import { integer, maskDocument, maskPhone, money } from '@/lib/format';
 import { fillTemplate } from '@/lib/metrics';
-import { SCHEMA_VERSION } from '@/data/demo';
+import { backupFileName, describeData, parseAppData, serializeAppData } from '@/data/backup';
+import { IS_CLAUDE_PREVIEW } from '@/app/env';
 
 type Tab = 'negocio' | 'horarios' | 'financeiro' | 'aparencia' | 'integracoes' | 'dados';
 
@@ -138,12 +139,12 @@ function HoursSection() {
             const bad = invalid.includes(w);
             return (
               <li key={w} className={`hours__row ${h.open ? '' : 'is-closed'}`}>
-                <Switch id={`day-${w}`} label={WEEKDAYS_LONG[w]} checked={h.open} onChange={(v) => setDay(w, { open: v })} />
+                <Switch id={`day-${w}`} label={weekdayName(w)} checked={h.open} onChange={(v) => setDay(w, { open: v })} />
                 {h.open ? (
                   <div className="hours__times">
-                    <input type="time" className="input" aria-label={`Abertura ${WEEKDAYS_LONG[w]}`} value={h.start} onChange={(e) => setDay(w, { start: e.target.value })} />
+                    <input type="time" className="input" aria-label={`Abertura ${weekdayName(w)}`} value={h.start} onChange={(e) => setDay(w, { start: e.target.value })} />
                     <span className="muted">às</span>
-                    <input type="time" className="input" aria-label={`Fechamento ${WEEKDAYS_LONG[w]}`} value={h.end} onChange={(e) => setDay(w, { end: e.target.value })} aria-invalid={bad} />
+                    <input type="time" className="input" aria-label={`Fechamento ${weekdayName(w)}`} value={h.end} onChange={(e) => setDay(w, { end: e.target.value })} aria-invalid={bad} />
                     {bad && <span className="field__error">O fechamento precisa ser depois da abertura.</span>}
                   </div>
                 ) : (
@@ -331,92 +332,101 @@ function IntegrationsSection() {
   );
 }
 
-function isAppData(value: unknown): value is AppData {
-  if (!value || typeof value !== 'object') return false;
-  const v = value as Record<string, unknown>;
-  return (
-    v.schemaVersion === SCHEMA_VERSION &&
-    Array.isArray(v.clients) &&
-    Array.isArray(v.services) &&
-    Array.isArray(v.appointments) &&
-    Array.isArray(v.transactions) &&
-    !!v.settings &&
-    typeof v.settings === 'object'
-  );
-}
+const when = (iso: string) => new Date(iso).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' });
 
 function DataSection() {
-  const { data, resetDemo, clearAll, importData } = useStore();
+  const { data, resetDemo, clearAll, importData, restoreFromPoint, restorePoint, usage } = useStore();
   const { toast, confirm } = useFeedback();
   const [importText, setImportText] = useState('');
-  const [importError, setImportError] = useState('');
+  const [importError, setImportError] = useState<{ message: string; details: string[] } | null>(null);
+  const report = (result: ActionResult, success: string) => toast(result.ok ? success : result.error, result.ok ? 'ok' : 'bad');
 
-  async function exportBackup() {
-    const ok = await copyText(JSON.stringify(data, null, 2));
+  async function copyBackup() {
+    const ok = await copyText(serializeAppData(data));
     toast(ok ? 'Backup copiado. Cole num arquivo de texto e guarde com segurança.' : 'Não foi possível copiar o backup.', ok ? 'ok' : 'bad');
   }
 
+  function downloadBackup() {
+    const url = URL.createObjectURL(new Blob([serializeAppData(data)], { type: 'application/json' }));
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = backupFileName(todayISO());
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    window.setTimeout(() => URL.revokeObjectURL(url), 2_000);
+    toast('Download do backup iniciado. Guarde o arquivo num lugar seguro.');
+  }
+
   async function doImport(text: string) {
-    setImportError('');
-    let parsed: unknown;
-    try {
-      parsed = JSON.parse(text);
-    } catch {
-      setImportError('O conteúdo não é um backup válido (JSON com erro). Confira se colou o texto completo.');
+    setImportError(null);
+    const result = parseAppData(text);
+    if (!result.ok) {
+      setImportError({ message: result.message, details: result.details });
       return;
     }
-    if (!isAppData(parsed)) {
-      setImportError('Este arquivo não é um backup do Meu Negócio ou é de uma versão incompatível.');
-      return;
-    }
-    const incoming = parsed;
+    const { data: incoming, migrated, fromVersion, fixes } = result.parsed;
     const ok = await confirm({
-      title: 'Substituir os dados atuais?',
+      title: 'Substituir os dados atuais pelo backup?',
       body: (
-        <p>
-          O backup tem {integer(incoming.clients.length)} clientes, {integer(incoming.appointments.length)} agendamentos e {integer(incoming.transactions.length)} lançamentos. Os dados atuais deste navegador serão substituídos.
-        </p>
+        <div className="stack-sm">
+          <p>O backup tem {describeData(incoming)}.</p>
+          {migrated && <p>Ele é de uma versão anterior (formato {fromVersion}) e será atualizado automaticamente.</p>}
+          {fixes.length > 0 && <p>{fixes.length} vínculo(s) entre agenda e financeiro serão consertados.</p>}
+          <p>Antes, os dados atuais serão guardados como ponto de restauração.</p>
+        </div>
       ),
       confirmLabel: 'Restaurar backup',
       tone: 'danger',
     });
-    if (ok) {
-      importData(incoming);
-      setImportText('');
-      toast('Backup restaurado.');
-    }
+    if (!ok) return;
+    const applied = importData(incoming);
+    report(applied, 'Backup restaurado. Os dados anteriores ficaram no ponto de restauração.');
+    if (applied.ok) setImportText('');
+  }
+
+  async function backToPoint() {
+    if (!restorePoint) return;
+    const ok = await confirm({
+      title: 'Voltar ao ponto de restauração?',
+      body: (
+        <p>
+          Os dados voltam a ser os guardados em {when(restorePoint.savedAt)}. Os dados de agora viram o novo ponto de restauração, então é possível desfazer.
+        </p>
+      ),
+      confirmLabel: 'Voltar a este ponto',
+      tone: 'danger',
+    });
+    if (ok) report(restoreFromPoint(), 'Dados restaurados a partir do ponto de restauração.');
   }
 
   async function reset() {
     const ok = await confirm({
-      title: 'Restaurar os dados de demonstração?',
-      body: <p>Tudo o que você cadastrou ou alterou nesta demonstração será substituído pelos dados fictícios originais.</p>,
-      confirmLabel: 'Restaurar demonstração',
+      title: 'Recarregar os dados de demonstração?',
+      body: <p>Os dados atuais serão substituídos pelos dados fictícios originais. Antes, eles serão guardados como ponto de restauração.</p>,
+      confirmLabel: 'Recarregar demonstração',
       tone: 'danger',
     });
-    if (ok) {
-      resetDemo();
-      toast('Dados de demonstração restaurados.');
-    }
+    if (ok) report(resetDemo(), 'Dados de demonstração recarregados. Os anteriores ficaram no ponto de restauração.');
   }
 
   async function clear() {
     const ok = await confirm({
       title: 'Começar do zero?',
-      body: <p>Clientes, serviços, agenda e lançamentos serão apagados deste navegador. As configurações do negócio continuam. Faça um backup antes, se quiser guardar algo.</p>,
+      body: <p>Clientes, serviços, agenda e lançamentos serão apagados deste navegador. As configurações do negócio continuam. Antes, os dados atuais serão guardados como ponto de restauração.</p>,
       confirmLabel: 'Apagar e começar do zero',
       tone: 'danger',
     });
-    if (ok) {
-      clearAll();
-      toast('Dados apagados. Comece cadastrando seus serviços.', 'info');
-    }
+    if (ok) report(clearAll(), 'Dados apagados. Comece cadastrando seus serviços.');
   }
+
+  const usedKb = Math.max(1, Math.round(usage.used / 1024));
+  const nearlyFull = usage.ratio >= 0.8;
 
   return (
     <div className="stack">
       <Card>
-        <CardHeader title="Resumo dos dados" />
+        <CardHeader title="Resumo dos dados" subtitle={data.meta.origin === 'demo' ? 'Dados de demonstração (fictícios)' : 'Dados do seu negócio'} />
         <dl className="mini-stats">
           <div><dt>Clientes</dt><dd>{integer(data.clients.length)}</dd></div>
           <div><dt>Serviços</dt><dd>{integer(data.services.length)}</dd></div>
@@ -425,10 +435,21 @@ function DataSection() {
         </dl>
       </Card>
       <Card>
+        <CardHeader title="Espaço usado neste navegador" subtitle="Inclui o ponto de restauração" />
+        <div className="stack-sm">
+          <ProgressBar value={usage.used} max={usage.limit} label="Espaço usado" />
+          <p className={`small ${nearlyFull ? 'text-warn' : 'muted'}`}>
+            Cerca de {integer(usedKb)} KB de aproximadamente 5 MB ({Math.min(100, Math.round(usage.ratio * 100))}%).
+            {nearlyFull ? ' Está quase cheio: baixe ou copie um backup para não perder alterações.' : ''}
+          </p>
+        </div>
+      </Card>
+      <Card>
         <CardHeader title="Backup" subtitle="Cópia completa dos dados em formato JSON" />
         <div className="stack">
           <div className="row-actions">
-            <Button icon="copy" onClick={exportBackup}>Copiar backup</Button>
+            {!IS_CLAUDE_PREVIEW && <Button icon="download" onClick={downloadBackup}>Baixar arquivo de backup</Button>}
+            <Button icon="copy" onClick={copyBackup}>Copiar backup</Button>
             <label className="btn btn--secondary btn--md file-btn">
               <Icon name="download" size={18} />
               <span>Importar de arquivo</span>
@@ -439,21 +460,51 @@ function DataSection() {
                 onChange={async (e) => {
                   const file = e.target.files?.[0];
                   e.target.value = '';
-                  if (file) doImport(await file.text());
+                  if (file) await doImport(await file.text());
                 }}
               />
             </label>
           </div>
-          <TextArea label="Ou cole o backup aqui" value={importText} onChange={(e) => { setImportText(e.target.value); setImportError(''); }} rows={4} error={importError} placeholder='{"schemaVersion": 1, ...}' />
+          <TextArea
+            label="Ou cole o backup aqui"
+            value={importText}
+            onChange={(e) => { setImportText(e.target.value); setImportError(null); }}
+            rows={4}
+            error={importError?.message}
+            placeholder='{"schemaVersion": 2, ...}'
+          />
+          {importError && importError.details.length > 0 && (
+            <details className="recovery__details">
+              <summary>Detalhes técnicos ({importError.details.length})</summary>
+              <ul>
+                {importError.details.map((d) => <li key={d}>{d}</li>)}
+              </ul>
+            </details>
+          )}
           <div>
             <Button onClick={() => doImport(importText)} disabled={!importText.trim()}>Restaurar backup colado</Button>
           </div>
         </div>
       </Card>
+      <Card>
+        <CardHeader title="Ponto de restauração" subtitle="Guardado automaticamente antes de restaurar backups, recarregar a demonstração ou apagar dados" />
+        {restorePoint ? (
+          <div className="stack-sm">
+            <p>
+              Guardado em <strong>{when(restorePoint.savedAt)}</strong>. {restorePoint.reason}.
+            </p>
+            <div>
+              <Button icon="refresh" onClick={backToPoint}>Voltar a este ponto</Button>
+            </div>
+          </div>
+        ) : (
+          <p className="muted">Ainda não há ponto de restauração neste navegador.</p>
+        )}
+      </Card>
       <Card className="card--danger">
-        <CardHeader title="Demonstração" subtitle="Ações que substituem os dados deste navegador" />
+        <CardHeader title="Substituir todos os dados" subtitle="Antes de qualquer uma destas ações, os dados atuais viram ponto de restauração" />
         <div className="row-actions">
-          <Button icon="refresh" onClick={reset}>Restaurar dados de demonstração</Button>
+          <Button icon="refresh" onClick={reset}>Recarregar dados de demonstração</Button>
           <Button variant="danger" icon="trash" onClick={clear}>Começar do zero</Button>
         </div>
       </Card>

@@ -28,23 +28,59 @@ export function percent(ratio: number, digits = 0): string {
   return `${(ratio * 100).toFixed(digits).replace('.', ',')}%`;
 }
 
+/** Até 11 dígitos de reais (R$ 99.999.999.999,99): bem abaixo do limite seguro de inteiros do JavaScript. */
+const MAX_INTEGER_DIGITS = 11;
+/** Grupos de milhar no padrão brasileiro: "1.500", "1.234.567". */
+const THOUSANDS = /^\d{1,3}(\.\d{3})+$/;
+
 /**
- * Converte texto digitado em centavos. Aceita "1234,5", "1.234,50", "R$ 80", "80.5".
- * Devolve null quando o texto não é um valor válido.
+ * Converte texto digitado em centavos, no padrão brasileiro.
+ * - Vírgula é o separador decimal: "1.234,56", "12,5", ",5".
+ * - Ponto separando grupos de 3 dígitos é milhar: "1.500" é mil e quinhentos reais.
+ * - Ponto seguido de 1 ou 2 dígitos é aceito como decimal ("80.5"), para quem digita no padrão americano.
+ * O cálculo é feito com inteiros (sem erro de ponto flutuante).
+ * Devolve null quando o texto é inválido ou ambíguo: a função nunca adivinha.
  */
 export function parseMoney(input: string): number | null {
-  const clean = input.replace(/[R$\s]/g, '');
-  if (!clean) return null;
-  let normalized = clean;
-  if (clean.includes(',')) normalized = clean.replace(/\./g, '').replace(',', '.');
-  const value = Number(normalized);
-  if (!Number.isFinite(value) || value < 0) return null;
-  return Math.round(value * 100);
+  const clean = input.replace(/\s/g, '').replace(/^R\$/i, '');
+  if (!clean || !/^[\d.,]+$/.test(clean)) return null;
+
+  let intPart: string;
+  let decPart = '';
+  const pieces = clean.split(',');
+  if (pieces.length > 2) return null;
+
+  if (pieces.length === 2) {
+    intPart = pieces[0] ?? '';
+    decPart = pieces[1] ?? '';
+    if (!/^\d{0,2}$/.test(decPart)) return null;
+    if (intPart.includes('.')) {
+      if (!THOUSANDS.test(intPart)) return null;
+      intPart = intPart.replace(/\./g, '');
+    }
+  } else if (clean.includes('.')) {
+    if (THOUSANDS.test(clean)) {
+      intPart = clean.replace(/\./g, '');
+    } else {
+      const decimal = /^(\d+)\.(\d{1,2})$/.exec(clean);
+      if (!decimal) return null;
+      intPart = decimal[1] ?? '';
+      decPart = decimal[2] ?? '';
+    }
+  } else {
+    intPart = clean;
+  }
+
+  if (!intPart && !decPart) return null;
+  if (intPart.replace(/^0+(?=\d)/, '').length > MAX_INTEGER_DIGITS) return null;
+  return Number(intPart || '0') * 100 + Number(`${decPart}00`.slice(0, 2));
 }
 
-/** Centavos -> "1234,56" para preencher campos de formulário. */
+/** Centavos -> "1.234,56" para preencher campos de formulário (cálculo com inteiros). */
 export function centsToInput(cents: number): string {
-  return (cents / 100).toFixed(2).replace('.', ',');
+  const abs = Math.abs(Math.trunc(cents));
+  const reais = String(Math.floor(abs / 100)).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+  return `${cents < 0 ? '-' : ''}${reais},${String(abs % 100).padStart(2, '0')}`;
 }
 
 export function maskPhone(value: string): string {
@@ -73,8 +109,8 @@ export function maskDocument(value: string): string {
 export function initials(name: string): string {
   const parts = name.trim().split(/\s+/).filter(Boolean);
   if (!parts.length) return '?';
-  const first = parts[0][0] ?? '';
-  const last = parts.length > 1 ? parts[parts.length - 1][0] ?? '' : '';
+  const first = parts[0]?.[0] ?? '';
+  const last = parts.length > 1 ? (parts[parts.length - 1]?.[0] ?? '') : '';
   return (first + last).toUpperCase();
 }
 
@@ -96,7 +132,7 @@ export const PAYMENT_METHODS: Record<PaymentMethod, string> = {
 
 /** Normaliza texto para busca sem acentos e sem diferenciar maiúsculas. */
 export function normalize(text: string): string {
-  return text.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+  return text.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 }
 
 export function matches(query: string, ...fields: (string | undefined)[]): boolean {

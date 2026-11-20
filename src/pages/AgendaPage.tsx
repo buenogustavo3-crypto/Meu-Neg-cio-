@@ -47,6 +47,7 @@ export function AgendaPage() {
 
   const weekStart = startOfWeek(anchor);
   const weekDays = Array.from({ length: 7 }, (_, i) => addDays(weekStart, i));
+  const weekEnd = addDays(weekStart, 6);
   const openDays = weekDays.filter((d) => hours[weekday(d) as Weekday].open || visible.some((a) => a.date === d));
   const openHours = Object.values(hours).filter((h) => h.open);
   const dayStart = Math.floor(Math.min(...openHours.map((h) => timeToMin(h.start)), 9 * 60) / 60) * 60;
@@ -55,15 +56,15 @@ export function AgendaPage() {
   const step = view === 'semana' ? 7 : view === 'dia' ? 1 : 14;
   const periodLabel =
     view === 'semana'
-      ? `${formatDate(weekDays[0])} a ${formatDate(weekDays[6], true)}`
+      ? `${formatDate(weekStart)} a ${formatDate(weekEnd, true)}`
       : view === 'dia'
         ? capitalize(formatDateLong(anchor))
         : `${formatDate(anchor)} a ${formatDate(addDays(anchor, 13), true)}`;
 
   const byDate = (d: string) => visible.filter((a) => a.date === d).sort((a, b) => a.start.localeCompare(b.start));
-  const weekCount = visible.filter((a) => a.date >= weekDays[0] && a.date <= weekDays[6] && a.status !== 'cancelado').length;
+  const weekCount = visible.filter((a) => a.date >= weekStart && a.date <= weekEnd && a.status !== 'cancelado').length;
   const weekRevenue = visible
-    .filter((a) => a.date >= weekDays[0] && a.date <= weekDays[6] && a.status !== 'cancelado' && a.status !== 'faltou')
+    .filter((a) => a.date >= weekStart && a.date <= weekEnd && a.status !== 'cancelado' && a.status !== 'faltou')
     .reduce((s, a) => s + a.priceCents, 0);
 
   function createAt(date: string, e: MouseEvent<HTMLDivElement>) {

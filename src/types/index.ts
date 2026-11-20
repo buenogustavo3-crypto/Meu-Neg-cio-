@@ -104,8 +104,19 @@ export interface BusinessSettings {
   reminderTemplate: string;
 }
 
+/** Origem do conjunto de dados: demonstração (fictícios) ou do próprio negócio. */
+export type DataOrigin = 'demo' | 'proprio';
+
+export interface AppMeta {
+  origin: DataOrigin;
+  /** Quando este conjunto de dados foi criado (data e hora ISO 8601). */
+  createdAt: string;
+}
+
 export interface AppData {
+  /** Versão do formato dos dados. Mudanças de formato exigem migração (src/data/migrations.ts). */
   schemaVersion: number;
+  meta: AppMeta;
   clients: Client[];
   services: Service[];
   appointments: Appointment[];

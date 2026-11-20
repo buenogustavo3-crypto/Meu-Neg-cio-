@@ -9,7 +9,7 @@ import { PaymentDialog } from '@/features/finance/TransactionForm';
 import { addDays, addMonths, diffDays, monthKey, monthLabel, monthRange, minToTime, relativeDay, timeToMin, todayISO } from '@/lib/dates';
 import { integer, money, moneyCompact, percent } from '@/lib/format';
 import { APPOINTMENT_STATUS, txStatusInfo } from '@/lib/labels';
-import { byId, lastMonths, monthSummary, monthlyTotals, serviceRanking } from '@/lib/metrics';
+import { byId, lastMonths, monthSummary, monthlyTotals, openAmounts, serviceRanking } from '@/lib/metrics';
 import type { Transaction } from '@/types';
 
 export function DashboardPage({ onNavigate }: { onNavigate: (key: RouteKey) => void }) {
@@ -22,10 +22,13 @@ export function DashboardPage({ onNavigate }: { onNavigate: (key: RouteKey) => v
   const clients = byId(data.clients);
   const services = byId(data.services);
 
-  const summary = useMemo(() => monthSummary(data.transactions, current, today), [data.transactions, current, today]);
+  const summary = useMemo(() => monthSummary(data.transactions, current), [data.transactions, current]);
   const months = lastMonths(current, 6);
   const series = useMemo(() => monthlyTotals(data.transactions, months), [data.transactions, months.join()]);
   const { start, end } = monthRange(current);
+  // Cada pendência entra uma única vez: "overdue" é parte do total, nunca algo a somar.
+  const receivable = useMemo(() => openAmounts(data.transactions, 'receita', end, today), [data.transactions, end, today]);
+  const payable = useMemo(() => openAmounts(data.transactions, 'despesa', end, today), [data.transactions, end, today]);
   const ranking = useMemo(() => serviceRanking(data.appointments, data.services, start, end).slice(0, 5), [data.appointments, data.services, start, end]);
 
   const todayAppts = data.appointments
@@ -73,8 +76,8 @@ export function DashboardPage({ onNavigate }: { onNavigate: (key: RouteKey) => v
           <Icon name="alert" size={18} />
           <span>
             {overdueCount === 1 ? 'Há 1 conta vencida' : `Há ${overdueCount} contas vencidas`} sem baixa
-            {summary.overduePayable ? ` · ${money(summary.overduePayable)} a pagar` : ''}
-            {summary.overdueReceivable ? ` · ${money(summary.overdueReceivable)} a receber` : ''}
+            {payable.overdue ? ` · ${money(payable.overdue)} a pagar` : ''}
+            {receivable.overdue ? ` · ${money(receivable.overdue)} a receber` : ''}
           </span>
           <span className="alert-strip__go">Ver no Financeiro <Icon name="chevronRight" size={16} /></span>
         </button>
@@ -97,10 +100,10 @@ export function DashboardPage({ onNavigate }: { onNavigate: (key: RouteKey) => v
         />
         <StatCard
           label="A receber"
-          value={money(summary.receivable + summary.overdueReceivable)}
+          value={money(receivable.total)}
           icon="clock"
-          tone={summary.overdueReceivable ? 'warn' : 'neutral'}
-          hint={summary.overdueReceivable ? `${money(summary.overdueReceivable)} em atraso` : 'Pendentes deste mês'}
+          tone={receivable.overdue ? 'warn' : 'neutral'}
+          hint={receivable.overdue ? `Inclui ${money(receivable.overdue)} em atraso` : 'Pendentes até o fim do mês'}
           onClick={() => onNavigate('financeiro')}
         />
         <StatCard

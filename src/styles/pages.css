@@ -551,3 +551,5 @@ button.rows__row:hover { background: var(--surface-2); }
 }
 
 .row-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+
+.detail__note { flex-basis: 100%; }

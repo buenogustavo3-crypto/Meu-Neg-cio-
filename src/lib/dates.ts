@@ -7,9 +7,15 @@ export function toISO(d: Date): string {
   return `${y}-${m}-${day}`;
 }
 
+/** Ano, mês (1-12) e dia de uma data "AAAA-MM-DD". */
+function splitDate(iso: string): [number, number, number] {
+  const [y = 1970, m = 1, d = 1] = iso.split('-').map(Number);
+  return [y, m, d];
+}
+
 export function parseISO(iso: string): Date {
-  const [y, m, d] = iso.split('-').map(Number);
-  return new Date(y, (m ?? 1) - 1, d ?? 1);
+  const [y, m, d] = splitDate(iso);
+  return new Date(y, m - 1, d);
 }
 
 export function todayISO(): string {
@@ -41,7 +47,7 @@ export function monthKey(iso: string): string {
 }
 
 export function addMonths(key: string, n: number): string {
-  const [y, m] = key.split('-').map(Number);
+  const [y, m] = splitDate(key);
   const d = new Date(y, m - 1 + n, 1);
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
 }
@@ -63,12 +69,17 @@ export const WEEKDAYS_LONG = [
 ];
 
 export function monthLabel(key: string, long = false): string {
-  const [y, m] = key.split('-').map(Number);
-  return long ? `${MONTHS_LONG[m - 1]} de ${y}` : `${MONTHS[m - 1]}/${String(y).slice(2)}`;
+  const [y, m] = splitDate(key);
+  return long ? `${MONTHS_LONG[m - 1] ?? ''} de ${y}` : `${MONTHS[m - 1] ?? ''}/${String(y).slice(2)}`;
 }
 
 export function weekdayShort(iso: string): string {
-  return WEEKDAYS[weekday(iso)];
+  return WEEKDAYS[weekday(iso)] ?? '';
+}
+
+/** Nome do dia da semana (0 = domingo). */
+export function weekdayName(day: number): string {
+  return WEEKDAYS_LONG[day] ?? '';
 }
 
 /** "12/03" ou "12/03/2026" */
@@ -81,7 +92,8 @@ export function formatDate(iso: string | undefined, withYear = false): string {
 /** "terça, 12 de março" */
 export function formatDateLong(iso: string): string {
   const d = parseISO(iso);
-  return `${WEEKDAYS_LONG[d.getDay()].split('-')[0].toLowerCase()}, ${d.getDate()} de ${MONTHS_LONG[d.getMonth()]}`;
+  const day = weekdayName(d.getDay()).split('-')[0] ?? '';
+  return `${day.toLowerCase()}, ${d.getDate()} de ${MONTHS_LONG[d.getMonth()] ?? ''}`;
 }
 
 export function relativeDay(iso: string, today = todayISO()): string {

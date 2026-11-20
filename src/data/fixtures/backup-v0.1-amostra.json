@@ -1,0 +1,591 @@
+{
+ "schemaVersion": 1,
+ "clients": [
+  {
+   "id": "cli-00012",
+   "name": "Ana Beatriz Lima",
+   "phone": "(41) 99547-3643",
+   "email": "ana.1@email.exemplo",
+   "birthDate": "1974-01-26",
+   "tags": [],
+   "status": "ativo",
+   "createdAt": "2026-08-08"
+  },
+  {
+   "id": "cli-00013",
+   "name": "Bruna Carvalho",
+   "phone": "(41) 99347-7947",
+   "email": "bruna.2@email.exemplo",
+   "birthDate": "1975-07-16",
+   "tags": [
+    "Indicação"
+   ],
+   "status": "ativo",
+   "createdAt": "2026-05-20"
+  },
+  {
+   "id": "cli-00014",
+   "name": "Camila Nogueira",
+   "phone": "(41) 98067-1805",
+   "email": "camila.3@email.exemplo",
+   "birthDate": "1974-09-17",
+   "tags": [
+    "Pacote mensal"
+   ],
+   "status": "ativo",
+   "createdAt": "2026-04-17",
+   "notes": "Prefere horários no fim da tarde."
+  },
+  {
+   "id": "cli-00015",
+   "name": "Daniela Prado",
+   "phone": "(41) 99792-6417",
+   "email": "daniela.4@email.exemplo",
+   "birthDate": "1977-06-07",
+   "tags": [],
+   "status": "ativo",
+   "createdAt": "2026-11-08"
+  },
+  {
+   "id": "cli-00016",
+   "name": "Eduarda Martins",
+   "phone": "(41) 99321-9752",
+   "tags": [
+    "Pele sensível"
+   ],
+   "status": "ativo",
+   "createdAt": "2026-09-13"
+  },
+  {
+   "id": "cli-00017",
+   "name": "Fernanda Rocha",
+   "phone": "(41) 98438-4981",
+   "tags": [],
+   "status": "ativo",
+   "createdAt": "2026-05-11"
+  }
+ ],
+ "services": [
+  {
+   "name": "Design de sobrancelhas",
+   "category": "Sobrancelhas",
+   "durationMin": 45,
+   "priceCents": 6000,
+   "costCents": 600,
+   "active": true,
+   "color": "c1",
+   "description": "Mapeamento e modelagem com pinça e linha.",
+   "id": "srv-00001"
+  },
+  {
+   "name": "Design com henna",
+   "category": "Sobrancelhas",
+   "durationMin": 60,
+   "priceCents": 8000,
+   "costCents": 1000,
+   "active": true,
+   "color": "c1",
+   "id": "srv-00002"
+  },
+  {
+   "name": "Lash lifting",
+   "category": "Cílios",
+   "durationMin": 60,
+   "priceCents": 14000,
+   "costCents": 2200,
+   "active": true,
+   "color": "c2",
+   "id": "srv-00003"
+  },
+  {
+   "name": "Limpeza de pele",
+   "category": "Facial",
+   "durationMin": 90,
+   "priceCents": 18000,
+   "costCents": 2800,
+   "active": true,
+   "color": "c3",
+   "description": "Higienização, extração e máscara calmante.",
+   "id": "srv-00004"
+  },
+  {
+   "name": "Peeling químico",
+   "category": "Facial",
+   "durationMin": 60,
+   "priceCents": 22000,
+   "costCents": 4500,
+   "active": true,
+   "color": "c3",
+   "id": "srv-00005"
+  },
+  {
+   "name": "Drenagem linfática",
+   "category": "Corporal",
+   "durationMin": 60,
+   "priceCents": 13000,
+   "costCents": 800,
+   "active": true,
+   "color": "c4",
+   "id": "srv-00006"
+  },
+  {
+   "name": "Massagem relaxante",
+   "category": "Corporal",
+   "durationMin": 60,
+   "priceCents": 12000,
+   "costCents": 800,
+   "active": true,
+   "color": "c4",
+   "id": "srv-00007"
+  },
+  {
+   "name": "Micropigmentação de sobrancelhas",
+   "category": "Sobrancelhas",
+   "durationMin": 150,
+   "priceCents": 65000,
+   "costCents": 9000,
+   "active": true,
+   "color": "c5",
+   "id": "srv-00008"
+  },
+  {
+   "name": "Retoque de micropigmentação",
+   "category": "Sobrancelhas",
+   "durationMin": 90,
+   "priceCents": 25000,
+   "costCents": 4000,
+   "active": true,
+   "color": "c5",
+   "id": "srv-00009"
+  },
+  {
+   "name": "Avaliação estética",
+   "category": "Avaliação",
+   "durationMin": 30,
+   "priceCents": 5000,
+   "costCents": 0,
+   "active": true,
+   "color": "c6",
+   "id": "srv-00010"
+  },
+  {
+   "name": "Depilação facial",
+   "category": "Facial",
+   "durationMin": 30,
+   "priceCents": 4500,
+   "costCents": 500,
+   "active": false,
+   "color": "c6",
+   "id": "srv-00011"
+  }
+ ],
+ "appointments": [
+  {
+   "id": "agd-00044",
+   "clientId": "cli-00014",
+   "serviceId": "srv-00001",
+   "date": "2026-05-22",
+   "start": "10:15",
+   "durationMin": 45,
+   "priceCents": 6000,
+   "status": "concluido",
+   "transactionId": "lan-00045"
+  },
+  {
+   "id": "agd-00046",
+   "clientId": "cli-00017",
+   "serviceId": "srv-00005",
+   "date": "2026-05-22",
+   "start": "12:00",
+   "durationMin": 60,
+   "priceCents": 22000,
+   "status": "concluido",
+   "transactionId": "lan-00047"
+  },
+  {
+   "id": "agd-00048",
+   "clientId": "cli-00013",
+   "serviceId": "srv-00004",
+   "date": "2026-05-23",
+   "start": "09:00",
+   "durationMin": 90,
+   "priceCents": 18000,
+   "status": "concluido",
+   "transactionId": "lan-00049"
+  },
+  {
+   "id": "agd-00067",
+   "clientId": "cli-00017",
+   "serviceId": "srv-00003",
+   "date": "2026-05-26",
+   "start": "11:00",
+   "durationMin": 60,
+   "priceCents": 14000,
+   "status": "concluido",
+   "transactionId": "lan-00068"
+  },
+  {
+   "id": "agd-00075",
+   "clientId": "cli-00013",
+   "serviceId": "srv-00007",
+   "date": "2026-05-27",
+   "start": "09:00",
+   "durationMin": 60,
+   "priceCents": 12000,
+   "status": "concluido",
+   "transactionId": "lan-00076"
+  },
+  {
+   "id": "agd-00087",
+   "clientId": "cli-00013",
+   "serviceId": "srv-00005",
+   "date": "2026-05-28",
+   "start": "09:00",
+   "durationMin": 60,
+   "priceCents": 22000,
+   "status": "concluido",
+   "transactionId": "lan-00088"
+  },
+  {
+   "id": "agd-00093",
+   "clientId": "cli-00014",
+   "serviceId": "srv-00005",
+   "date": "2026-05-29",
+   "start": "09:00",
+   "durationMin": 60,
+   "priceCents": 22000,
+   "status": "faltou"
+  },
+  {
+   "id": "agd-00096",
+   "clientId": "cli-00013",
+   "serviceId": "srv-00002",
+   "date": "2026-05-29",
+   "start": "11:30",
+   "durationMin": 60,
+   "priceCents": 8000,
+   "status": "concluido",
+   "transactionId": "lan-00097"
+  },
+  {
+   "id": "agd-00100",
+   "clientId": "cli-00013",
+   "serviceId": "srv-00002",
+   "date": "2026-05-29",
+   "start": "14:00",
+   "durationMin": 60,
+   "priceCents": 8000,
+   "status": "concluido",
+   "transactionId": "lan-00101"
+  },
+  {
+   "id": "agd-00105",
+   "clientId": "cli-00013",
+   "serviceId": "srv-00009",
+   "date": "2026-05-30",
+   "start": "12:00",
+   "durationMin": 90,
+   "priceCents": 25000,
+   "status": "cancelado"
+  },
+  {
+   "id": "agd-00112",
+   "clientId": "cli-00014",
+   "serviceId": "srv-00001",
+   "date": "2026-06-01",
+   "start": "12:30",
+   "durationMin": 45,
+   "priceCents": 6000,
+   "status": "concluido",
+   "transactionId": "lan-00113"
+  },
+  {
+   "id": "agd-00117",
+   "clientId": "cli-00017",
+   "serviceId": "srv-00006",
+   "date": "2026-06-02",
+   "start": "10:00",
+   "durationMin": 60,
+   "priceCents": 13000,
+   "status": "concluido",
+   "transactionId": "lan-00118"
+  },
+  {
+   "id": "agd-00121",
+   "clientId": "cli-00017",
+   "serviceId": "srv-00002",
+   "date": "2026-06-02",
+   "start": "13:00",
+   "durationMin": 60,
+   "priceCents": 8000,
+   "status": "concluido",
+   "transactionId": "lan-00122"
+  },
+  {
+   "id": "agd-00123",
+   "clientId": "cli-00013",
+   "serviceId": "srv-00006",
+   "date": "2026-06-02",
+   "start": "14:15",
+   "durationMin": 60,
+   "priceCents": 13000,
+   "status": "faltou"
+  }
+ ],
+ "transactions": [
+  {
+   "id": "lan-00045",
+   "type": "receita",
+   "description": "Design de sobrancelhas — Camila Nogueira",
+   "category": "Pacotes",
+   "amountCents": 6000,
+   "dueDate": "2026-05-22",
+   "paidDate": "2026-05-22",
+   "status": "pago",
+   "method": "cartao_credito",
+   "clientId": "cli-00014",
+   "appointmentId": "agd-00044"
+  },
+  {
+   "id": "lan-00047",
+   "type": "receita",
+   "description": "Peeling químico — Fernanda Rocha",
+   "category": "Serviços",
+   "amountCents": 22000,
+   "dueDate": "2026-05-22",
+   "paidDate": "2026-05-22",
+   "status": "pago",
+   "method": "pix",
+   "clientId": "cli-00017",
+   "appointmentId": "agd-00046"
+  },
+  {
+   "id": "lan-00049",
+   "type": "receita",
+   "description": "Limpeza de pele — Bruna Carvalho",
+   "category": "Serviços",
+   "amountCents": 18000,
+   "dueDate": "2026-05-23",
+   "paidDate": "2026-05-23",
+   "status": "pago",
+   "method": "pix",
+   "clientId": "cli-00013",
+   "appointmentId": "agd-00048"
+  },
+  {
+   "id": "lan-00068",
+   "type": "receita",
+   "description": "Lash lifting — Fernanda Rocha",
+   "category": "Serviços",
+   "amountCents": 14000,
+   "dueDate": "2026-05-26",
+   "paidDate": "2026-05-26",
+   "status": "pago",
+   "method": "pix",
+   "clientId": "cli-00017",
+   "appointmentId": "agd-00067"
+  },
+  {
+   "id": "lan-00076",
+   "type": "receita",
+   "description": "Massagem relaxante — Bruna Carvalho",
+   "category": "Serviços",
+   "amountCents": 12000,
+   "dueDate": "2026-05-27",
+   "paidDate": "2026-05-27",
+   "status": "pago",
+   "method": "pix",
+   "clientId": "cli-00013",
+   "appointmentId": "agd-00075"
+  },
+  {
+   "id": "lan-00088",
+   "type": "receita",
+   "description": "Peeling químico — Bruna Carvalho",
+   "category": "Serviços",
+   "amountCents": 22000,
+   "dueDate": "2026-05-28",
+   "paidDate": "2026-05-28",
+   "status": "pago",
+   "method": "cartao_debito",
+   "clientId": "cli-00013",
+   "appointmentId": "agd-00087"
+  },
+  {
+   "id": "lan-00097",
+   "type": "receita",
+   "description": "Design com henna — Bruna Carvalho",
+   "category": "Serviços",
+   "amountCents": 8000,
+   "dueDate": "2026-05-29",
+   "paidDate": "2026-05-29",
+   "status": "pago",
+   "method": "pix",
+   "clientId": "cli-00013",
+   "appointmentId": "agd-00096"
+  },
+  {
+   "id": "lan-00101",
+   "type": "receita",
+   "description": "Design com henna — Bruna Carvalho",
+   "category": "Serviços",
+   "amountCents": 8000,
+   "dueDate": "2026-05-29",
+   "paidDate": "2026-05-29",
+   "status": "pago",
+   "method": "pix",
+   "clientId": "cli-00013",
+   "appointmentId": "agd-00100"
+  },
+  {
+   "id": "lan-00113",
+   "type": "receita",
+   "description": "Design de sobrancelhas — Camila Nogueira",
+   "category": "Pacotes",
+   "amountCents": 6000,
+   "dueDate": "2026-06-01",
+   "paidDate": "2026-06-01",
+   "status": "pago",
+   "method": "cartao_credito",
+   "clientId": "cli-00014",
+   "appointmentId": "agd-00112"
+  },
+  {
+   "id": "lan-00118",
+   "type": "receita",
+   "description": "Drenagem linfática — Fernanda Rocha",
+   "category": "Serviços",
+   "amountCents": 13000,
+   "dueDate": "2026-06-02",
+   "paidDate": "2026-06-02",
+   "status": "pago",
+   "method": "pix",
+   "clientId": "cli-00017",
+   "appointmentId": "agd-00117"
+  },
+  {
+   "id": "lan-00122",
+   "type": "receita",
+   "description": "Design com henna — Fernanda Rocha",
+   "category": "Serviços",
+   "amountCents": 8000,
+   "dueDate": "2026-06-02",
+   "paidDate": "2026-06-02",
+   "status": "pago",
+   "method": "pix",
+   "clientId": "cli-00017",
+   "appointmentId": "agd-00121"
+  },
+  {
+   "id": "lan-01354",
+   "type": "despesa",
+   "description": "Aluguel da sala",
+   "category": "Aluguel",
+   "amountCents": 140000,
+   "dueDate": "2026-05-05",
+   "paidDate": "2026-05-05",
+   "status": "pago",
+   "method": "boleto"
+  },
+  {
+   "id": "lan-01355",
+   "type": "despesa",
+   "description": "Conta de energia",
+   "category": "Energia",
+   "amountCents": 24160,
+   "dueDate": "2026-05-10",
+   "paidDate": "2026-05-10",
+   "status": "pago",
+   "method": "boleto"
+  },
+  {
+   "id": "lan-01356",
+   "type": "despesa",
+   "description": "Internet e celular",
+   "category": "Internet e telefone",
+   "amountCents": 11990,
+   "dueDate": "2026-05-15",
+   "paidDate": "2026-05-15",
+   "status": "pago",
+   "method": "cartao_credito"
+  },
+  {
+   "id": "lan-01357",
+   "type": "despesa",
+   "description": "Imposto mensal (DAS)",
+   "category": "Impostos",
+   "amountCents": 8200,
+   "dueDate": "2026-05-20",
+   "paidDate": "2026-05-20",
+   "status": "pago",
+   "method": "boleto"
+  }
+ ],
+ "settings": {
+  "businessName": "Studio Aurora Estética",
+  "ownerName": "Marina Duarte",
+  "segment": "Estética e beleza",
+  "document": "12.345.678/0001-90",
+  "phone": "(41) 99876-5432",
+  "email": "contato@studioaurora.exemplo",
+  "address": "Rua das Acácias, 120, sala 4",
+  "city": "Curitiba, PR",
+  "hours": {
+   "0": {
+    "open": false,
+    "start": "09:00",
+    "end": "13:00"
+   },
+   "1": {
+    "open": true,
+    "start": "09:00",
+    "end": "20:00"
+   },
+   "2": {
+    "open": true,
+    "start": "09:00",
+    "end": "19:00"
+   },
+   "3": {
+    "open": true,
+    "start": "09:00",
+    "end": "19:00"
+   },
+   "4": {
+    "open": true,
+    "start": "09:00",
+    "end": "19:00"
+   },
+   "5": {
+    "open": true,
+    "start": "09:00",
+    "end": "19:00"
+   },
+   "6": {
+    "open": true,
+    "start": "09:00",
+    "end": "14:00"
+   }
+  },
+  "slotMinutes": 30,
+  "theme": "dark",
+  "monthlyGoalCents": 1600000,
+  "incomeCategories": [
+   "Serviços",
+   "Venda de produtos",
+   "Pacotes",
+   "Outras receitas"
+  ],
+  "expenseCategories": [
+   "Aluguel",
+   "Materiais e insumos",
+   "Energia",
+   "Internet e telefone",
+   "Impostos",
+   "Marketing",
+   "Equipamentos",
+   "Outras despesas"
+  ],
+  "reminderTemplate": "Olá, {cliente}! Passando para lembrar do seu horário de {servico} em {data} às {hora}, no {negocio}. Posso confirmar?"
+ }
+}

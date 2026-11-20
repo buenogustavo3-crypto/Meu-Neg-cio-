@@ -5,6 +5,8 @@
 import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from 'react';
 import type { Appointment, Client, ID, Service, Transaction } from '@/types';
 import { useStore } from '@/store/AppStore';
+import { ErrorBoundary } from '@/components/ErrorBoundary';
+import { Button, Modal } from '@/components/ui';
 import { ClientForm } from './clients/ClientForm';
 import { ServiceForm } from './services/ServiceForm';
 import { AppointmentForm } from './appointments/AppointmentForm';
@@ -52,29 +54,39 @@ export function FormsHost({ children }: { children: ReactNode }) {
       {children}
       {stack.map((d, i) => {
         const key = `${d.kind}-${i}`;
-        switch (d.kind) {
-          case 'client':
-            return <ClientForm key={key} client={d.client} onClose={pop} />;
-          case 'service':
-            return <ServiceForm key={key} service={d.service} onClose={pop} />;
-          case 'appointment':
-            return (
-              <AppointmentForm
-                key={key}
-                appointment={d.id ? data.appointments.find((a) => a.id === d.id) : undefined}
-                initial={d.initial}
-                onClose={pop}
-              />
-            );
-          case 'appointmentDetail':
-            return <AppointmentDetail key={key} id={d.id} onClose={pop} onEdit={api.editAppointment} />;
-          case 'transaction':
-            return <TransactionForm key={key} transaction={d.transaction} initial={d.initial} onClose={pop} />;
-          default:
-            return null;
-        }
+        return (
+          <ErrorBoundary key={key} area="este formulário" fallback={() => <DialogFallback onClose={pop} />}>
+            {renderDialog(d)}
+          </ErrorBoundary>
+        );
       })}
     </FormsContext.Provider>
+  );
+
+  function renderDialog(d: Dialog) {
+    switch (d.kind) {
+      case 'client':
+        return <ClientForm client={d.client} onClose={pop} />;
+      case 'service':
+        return <ServiceForm service={d.service} onClose={pop} />;
+      case 'appointment':
+        return <AppointmentForm appointment={d.id ? data.appointments.find((a) => a.id === d.id) : undefined} initial={d.initial} onClose={pop} />;
+      case 'appointmentDetail':
+        return <AppointmentDetail id={d.id} onClose={pop} onEdit={api.editAppointment} />;
+      case 'transaction':
+        return <TransactionForm transaction={d.transaction} initial={d.initial} onClose={pop} />;
+      default:
+        return null;
+    }
+  }
+}
+
+/** Se um formulário falhar, só ele é fechado; a tela por trás continua funcionando. */
+function DialogFallback({ onClose }: { onClose: () => void }) {
+  return (
+    <Modal open size="sm" title="Não foi possível abrir este formulário" onClose={onClose} footer={<Button variant="primary" onClick={onClose}>Fechar</Button>}>
+      <p className="confirm-body">Algo deu errado ao mostrar estas informações. Seus dados não foram alterados. Feche e tente de novo.</p>
+    </Modal>
   );
 }
 

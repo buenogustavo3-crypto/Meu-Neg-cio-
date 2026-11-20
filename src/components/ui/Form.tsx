@@ -85,13 +85,22 @@ interface MoneyInputProps {
   error?: string;
   required?: boolean;
   fieldClass?: string;
+  disabled?: boolean;
 }
 
-/** Campo de valor em reais. Guarda centavos e aceita "1.234,56" ou "80". */
-export function MoneyInput({ label, valueCents, onChange, hint, error, required, fieldClass }: MoneyInputProps) {
+const INVALID_MONEY = 'Valor não reconhecido. Use, por exemplo, 1.500 ou 1.500,00.';
+
+/**
+ * Campo de valor em reais. Guarda centavos e segue o padrão brasileiro ("1.500" = mil e quinhentos).
+ * Ao sair do campo, mostra o valor interpretado ("1.500,00") para a pessoa conferir.
+ */
+export function MoneyInput({ label, valueCents, onChange, hint, error, required, fieldClass, disabled }: MoneyInputProps) {
   const [text, setText] = useState(valueCents == null ? '' : centsToInput(valueCents));
+  const [touched, setTouched] = useState(false);
+  const invalid = text.trim() !== '' && parseMoney(text) === null;
+  const shownError = invalid && (touched || error) ? INVALID_MONEY : error;
   return (
-    <Field label={label} hint={hint} error={error} required={required} className={fieldClass}>
+    <Field label={label} hint={hint} error={shownError} required={required} className={fieldClass}>
       {(id, describedBy) => (
         <div className="input-affix">
           <span className="input-affix__text" aria-hidden="true">R$</span>
@@ -101,7 +110,8 @@ export function MoneyInput({ label, valueCents, onChange, hint, error, required,
             inputMode="decimal"
             placeholder="0,00"
             value={text}
-            aria-invalid={!!error}
+            disabled={disabled}
+            aria-invalid={!!shownError}
             aria-describedby={describedBy}
             onChange={(e) => {
               const v = e.target.value.replace(/[^\d.,]/g, '');
@@ -109,6 +119,7 @@ export function MoneyInput({ label, valueCents, onChange, hint, error, required,
               onChange(parseMoney(v));
             }}
             onBlur={() => {
+              setTouched(true);
               const cents = parseMoney(text);
               if (cents != null) setText(centsToInput(cents));
             }}

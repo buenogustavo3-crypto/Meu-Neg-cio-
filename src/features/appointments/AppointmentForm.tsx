@@ -18,7 +18,7 @@ interface Props {
 const DURATIONS = Array.from({ length: 16 }, (_, i) => (i + 1) * 15);
 
 export function AppointmentForm({ appointment, initial, onClose }: Props) {
-  const { data, save } = useStore();
+  const { data, saveAppointment } = useStore();
   const { toast } = useFeedback();
   const formId = useId();
   const base = appointment ?? initial ?? {};
@@ -33,6 +33,10 @@ export function AppointmentForm({ appointment, initial, onClose }: Props) {
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [overrideWarning, setOverrideWarning] = useState(false);
   const [creatingClient, setCreatingClient] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
+  // Atendimento já lançado no financeiro: continua concluído, e o valor recebido só muda pelo Financeiro.
+  const linkedTx = appointment?.transactionId ? data.transactions.find((t) => t.id === appointment.transactionId) : undefined;
+  const priceLocked = linkedTx?.status === 'pago';
 
   const services = byId(data.services);
   const clientOptions = useMemo(
@@ -87,7 +91,7 @@ export function AppointmentForm({ appointment, initial, onClose }: Props) {
       setOverrideWarning(true);
       return;
     }
-    save('appointments', {
+    const result = saveAppointment({
       id: appointment?.id,
       clientId,
       serviceId,
@@ -97,8 +101,11 @@ export function AppointmentForm({ appointment, initial, onClose }: Props) {
       priceCents: price!,
       status,
       notes: notes.trim() || undefined,
-      transactionId: appointment?.transactionId,
     });
+    if (!result.ok) {
+      setSubmitError(result.error);
+      return;
+    }
     toast(appointment ? 'Agendamento atualizado.' : `Agendado para ${formatDate(date)} às ${start}.`);
     onClose();
   }
@@ -160,22 +167,45 @@ export function AppointmentForm({ appointment, initial, onClose }: Props) {
             onChange={(e) => { setDurationMin(Number(e.target.value)); setOverrideWarning(false); }}
             options={DURATIONS.map((d) => ({ value: String(d), label: duration(d) }))}
           />
-          <MoneyInput key={serviceId} label="Valor" required valueCents={price} onChange={setPrice} error={errors.price} />
+          <MoneyInput
+            key={serviceId}
+            label="Valor"
+            required
+            valueCents={price}
+            onChange={setPrice}
+            error={errors.price}
+            disabled={priceLocked}
+            hint={priceLocked ? 'Valor já recebido. Para corrigir, edite o lançamento no Financeiro.' : undefined}
+          />
           <Select
             label="Situação"
             value={status}
             onChange={(e) => setStatus(e.target.value as AppointmentStatus)}
-            options={[
-              { value: 'agendado', label: 'Agendado' },
-              { value: 'confirmado', label: 'Confirmado pelo cliente' },
-              ...(appointment && !['agendado', 'confirmado'].includes(appointment.status)
-                ? [{ value: appointment.status, label: APPOINTMENT_STATUS[appointment.status].label }]
-                : []),
-            ]}
-            hint="Para concluir, cancelar ou marcar falta, use os botões no detalhe do agendamento."
+            options={
+              linkedTx
+                ? [{ value: 'concluido', label: 'Concluído' }]
+                : [
+                    { value: 'agendado', label: 'Agendado' },
+                    { value: 'confirmado', label: 'Confirmado pelo cliente' },
+                    ...(appointment && !['agendado', 'confirmado'].includes(appointment.status)
+                      ? [{ value: appointment.status, label: APPOINTMENT_STATUS[appointment.status].label }]
+                      : []),
+                  ]
+            }
+            hint={
+              linkedTx
+                ? 'Este atendimento já tem lançamento no Financeiro e continua concluído.'
+                : 'Para concluir, cancelar ou marcar falta, use os botões no detalhe do agendamento.'
+            }
             fieldClass="span-2"
           />
           <TextArea label="Observações" value={notes} onChange={(e) => setNotes(e.target.value)} fieldClass="span-2" />
+          {submitError && (
+            <div className="span-2 notice notice--bad" role="alert">
+              <Icon name="alert" size={18} />
+              <p>{submitError}</p>
+            </div>
+          )}
           {warnings.length > 0 && (
             <div className={`span-2 notice ${needsConfirm ? 'notice--bad' : 'notice--warn'}`} role="alert">
               <Icon name="alert" size={18} />

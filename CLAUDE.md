@@ -34,18 +34,27 @@ próxima etapa e instruções para o proprietário.
 React 19 + TypeScript (modo estrito) + Vite. Nenhuma outra dependência de execução por enquanto.
 
 ```bash
-npm install
-npm run dev
-npm run build
-npm run typecheck
+npm install            # dependências; gera o package-lock.json (que vai para o repositório)
+npm run dev            # desenvolvimento em http://localhost:5173
+npm run check          # tipos + lint + testes de unidade + build: o mesmo que o CI exige
+npm test               # testes de unidade (Vitest), arquivos src/**/*.test.ts
+npm run test:e2e       # ponta a ponta (Playwright) em computador, tablet e celular; antes: npx playwright install chromium
+npm run build          # produção em dist/
+npm run build:previa   # prévia de testes num único HTML (para o claude.ai); não é o build de produção
 ```
+
+Detalhes e resultados da última execução em `docs/TESTES.md`.
 
 ## Convenções
 
 - Dinheiro sempre em centavos (inteiros). Datas `AAAA-MM-DD`; horários `HH:MM`.
 - Telas não gravam dados diretamente: toda alteração passa pelas ações de `useStore()` (`src/store/AppStore.tsx`).
-- Persistência atrás da interface `DataRepository` (`src/services/repository.ts`).
-- Regras de negócio como funções puras em `src/lib/` (testáveis e reaproveitáveis no backend).
+- Regras entre agenda e financeiro só em `src/lib/operations.ts` (vínculo único, mesmo valor; ver `docs/DECISOES_TECNICAS.md`, DT-05).
+- Persistência atrás da interface `DataRepository` (`src/services/repository.ts`). Dados que não abrem nunca são apagados.
+- Todo dado lido passa por migrar → validar → consertar vínculos (`src/data/`). Mudou o formato? Aumente
+  `CURRENT_SCHEMA_VERSION` e escreva a migração N → N+1 com teste.
+- Regras de negócio como funções puras em `src/lib/` (testáveis e reaproveitáveis no backend), sempre com teste de unidade.
+- Navegação por caminho (`/agenda`); não use âncoras para rotas (o retorno do login do Supabase usa `#access_token`).
 - Cores apenas pelos tokens CSS. Interface em português do Brasil, com linguagem simples.
 - Imports pelo alias `@/` (aponta para `src/`).
 
@@ -62,6 +71,8 @@ npm run typecheck
 ## Ambiente de nuvem do Claude (observado em 20/11/2026)
 
 - A pasta de trabalho da sessão é temporária: o código só está seguro depois de enviado ao GitHub privado.
-- Nesta conta, o terminal da nuvem não acessa o registro do npm. `npm install`, lockfile, build do Vite e lint
-  precisam rodar no computador do proprietário ou com o acesso à rede liberado.
-- Disponíveis sem rede: Node 22, TypeScript, esbuild, Playwright com Chromium e PostgreSQL 16.
+- Nesta conta, o terminal da nuvem não acessa o registro do npm. `npm install`, lockfile, build do Vite, lint e
+  Vitest precisam rodar no computador do proprietário, no CI ou com o acesso à rede liberado.
+- Disponíveis sem rede: Node 22, TypeScript, esbuild, Playwright com Chromium e PostgreSQL 16. Com eles, os testes de
+  unidade rodam num executor compatível e os de ponta a ponta no Playwright oficial (ver `docs/TESTES.md`).
+  Esses executores provisórios ficam fora do repositório.

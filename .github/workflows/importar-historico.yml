@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - meu-negocio-retomada-etapa1.bundle
+      - .github/workflows/importar-historico.yml
 permissions:
   contents: write
 concurrency:

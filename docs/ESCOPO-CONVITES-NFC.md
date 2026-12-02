@@ -2,13 +2,19 @@
 
 Status: requisitos de implementação; não ativos em produção.
 
+## Modelo comercial obrigatório
+- Plataforma exclusivamente paga, sem plano Free permanente. Cadastro sem convite direciona à contratação de um plano; acesso operacional depende de assinatura ativa ou teste promocional válido.
+- Planos, preços e periodicidades administráveis pela Zênite; valores finais ainda sujeitos à definição. Cobrança e confirmação pelo Asaas; não conceder acesso operacional com pagamento pendente ou não confirmado.
+- Após expiração do teste ou assinatura, bloquear operações no servidor, manter os dados protegidos e permitir acesso restrito à contratação, regularização, suporte e exportação. Política de retenção a definir; não excluir dados automaticamente.
+- Lembretes de expiração sugeridos para 3 dias e 1 dia antes, respeitando preferências e consentimento. Reativação após confirmação autenticada e idempotente do pagamento.
+
 ## Convites do admin Zênite
 - Código comercial inicial `ZENITE14`, criado e habilitado por administrador autorizado no backend, sem segredo no frontend.
-- Concede 14 dias de Plus a partir da ativação autenticada da empresa, sem cobrança automática não autorizada. Custos externos (mensagens, IA acima da franquia, tarifas Asaas, produtos físicos) não inclusos.
+- Concede 14 dias de acesso promocional ao plano pago elegível a partir da ativação autenticada da empresa, sem cobrança automática não autorizada. Custos externos (mensagens, IA acima da franquia, tarifas Asaas, produtos físicos) não inclusos.
 - Uma utilização promocional por empresa; normalizar código; validação e resgate transacionais no servidor; limitação de tentativas; controles de validade, limite de resgates, habilitação e auditoria; verificação de elegibilidade e de isolamento por empresa; não confiar no relógio do navegador.
-- No término, retornar ao Free ou aderir ao plano pago mediante consentimento, preservando dados e acesso de exportação. Não conceder acesso a recursos pagos após expiração.
+- No término, bloquear o acesso operacional e apresentar contratação de plano pago mediante consentimento, preservando dados e acesso restrito de exportação. Não converter para plano gratuito nem cobrar automaticamente sem autorização.
 - Painel administrativo: criar/revogar códigos, ver resgates, expiração e conversões. Não registrar dados sensíveis desnecessários.
-- Aceite: testes de código inválido, expirado, revogado, duplicado, concorrente, autorização, isolamento e expiração.
+- Aceite: testes de código inválido, expirado, revogado, duplicado, concorrente, autorização, isolamento, expiração, bloqueio efetivo no backend e reativação após confirmação de pagamento.
 
 ## Loja de NFC
 - Produtos: Google Avaliações, Instagram, WhatsApp, cardápio/catálogo, página de pagamento Pix, MultiLink; opção de personalização/configuração. Avaliações espontâneas sem incentivo por nota.

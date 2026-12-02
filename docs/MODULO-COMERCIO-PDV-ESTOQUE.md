@@ -4,13 +4,21 @@ Status: requisitos aprovados pelo usuário em 02/12/2026; implementação penden
 
 ## Painel modular
 - Ativar PDV, abertura/fechamento de caixa e estoque conforme ramo e configuração da empresa; não impor a todos os segmentos.
-- Dashboard: vendas do dia, caixa, faturamento, margem gerencial, produtos mais vendidos, alertas de reposição, estoque e recebíveis.
+- Dashboard: vendas do dia, caixa, faturamento, margem gerencial quando houver custos suficientes, produtos mais vendidos, alertas de reposição, estoque e recebíveis.
 - Operadores com permissões por empresa/unidade; registrar responsável, horário e trilha de auditoria.
 
+## Modos de gestão — decisão aprovada
+- Modo simplificado como padrão e modo avançado opcional, ambos incluídos no preço base de R$ 29,90/mês. O proprietário pode alternar a qualquer momento sem perder dados.
+- Separar cadastro de produto de entrada de mercadorias: cadastrar uma vez; nas reposições, identificar por código de barras ou busca e informar apenas a quantidade recebida (unidades ou embalagens previamente configuradas). Reutilizar fator de conversão e preço de venda; permitir alteração explícita quando necessário.
+- Cadastro rápido: nome/identificação, preço de venda, unidade/embalagem e quantidade inicial se houver. Código de barras quando disponível. Não exigir custo de aquisição, fornecedor, nota fiscal ou valor total da compra para cadastrar, repor ou vender.
+- Modo avançado: custos opcionais por entrada, custo médio ponderado, importação de XML de NF-e e relatórios de rentabilidade. Importação deve validar duplicidade, correspondência de produtos e conversões antes de confirmar. Não alterar preço de venda sem autorização.
+- Custo desconhecido não equivale a custo zero. Não exibir margem ou lucro por produto como apurado quando faltarem custos; informar que são indisponíveis/incompletos. Faturamento e fluxo de caixa permanecem disponíveis.
+- Aceite: cadastro, reposição e venda completos sem custo informado; alternância de modo preserva movimentos, preços, códigos e dados de custo; reposição de embalagem conhecida requer somente identificação e quantidade; modo avançado não interfere na operação simplificada.
+
 ## Cadastro e conversão automática
-- Produto com nome, SKU, GTIN/código de barras opcional, categoria, unidade-base, custo, preço de venda, fornecedor, validade e lote quando aplicável.
+- Produto com nome, SKU, GTIN/código de barras opcional, categoria, unidade-base, custo opcional, preço de venda, fornecedor, validade e lote quando aplicável.
 - Permitir entrada por unidade, fardo, caixa, pacote ou embalagem personalizada. Cada embalagem tem fator de conversão positivo em unidades-base; permitir embalagem com código de barras e preço de venda próprios, quando aplicável. Ex.: 5 fardos x 9 latas = 45 latas; vender um fardo abate 9 latas e vender uma lata abate 1.
-- Cálculo automático do total de unidades, custo por unidade (custo total de aquisição dividido pelas unidades), preço e margem estimada; distinguir custo por embalagem, custo total e preço de venda. Arredondamento monetário consistente, sem misturar preço de venda e custo.
+- Cálculo automático do total de unidades e, quando os dados opcionais de aquisição estiverem disponíveis, custo por unidade (custo total de aquisição dividido pelas unidades), preço e margem estimada; distinguir custo por embalagem, custo total e preço de venda. Arredondamento monetário consistente, sem misturar preço de venda e custo.
 - Entradas, vendas, devoluções, perdas, transferências e ajustes em livro de movimentos; nunca sobrescrever saldo sem movimento auditável. Registrar estoque por unidade/local.
 
 ## Alerta de reposição

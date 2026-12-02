@@ -1,4 +1,4 @@
-# Nexora by Zênite
+# Nexora
 
 > Nome oficial do produto: **Nexora** (anteriormente Meu Negócio). O histórico e os documentos anteriores continuam válidos; a mudança de marca não altera os requisitos aprovados. Para colaboração entre agentes, consulte [`AGENTS.md`](AGENTS.md).
 

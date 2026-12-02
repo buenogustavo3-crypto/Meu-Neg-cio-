@@ -95,3 +95,9 @@ O CI só impede que código com defeito entre na `main` se a ramificação estiv
 - Defeito corrigido: primeiro um teste que reproduz o defeito, depois a correção.
 - Mudou o formato dos dados: nova migração em `src/data/migrations.ts` com teste a partir de dados reais da versão anterior.
 - Somente dados fictícios. Nunca rodar testes destrutivos em produção.
+
+## Retomada de 02/12/2026 — validação inicial pelo GitHub
+
+A instalação neste ambiente também falhou por erro de resolução DNS (`EAI_AGAIN`) no registro npm. Não houve nova execução dos testes oficiais. O histórico Git do bundle foi verificado com `git fsck --full`, sem apontamentos.
+
+O workflow adicional `.github/workflows/validacao-inicial.yml` roda automaticamente no envio da ramificação `etapa-1-estabilizacao`. Ele instala as dependências (gera o lockfile caso ausente), disponibiliza o lockfile como artefato, executa `npm run check` e os testes Playwright. Não publica a aplicação nem modifica a `main`. O lockfile gerado deve ser revisado e incluído na ramificação; depois, abrir PR e executar o CI regular com `npm ci`. Não aprovar a etapa enquanto qualquer verificação estiver pendente ou falhar. Esse workflow ainda não foi executado no GitHub.

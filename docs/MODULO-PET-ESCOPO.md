@@ -1,0 +1,15 @@
+# Painel Pet — escopo final aprovado em 02/12/2026
+
+Status: aprovado para implementação; implementação e homologação pendentes.
+
+- Pet shops, banho e tosa, atendimento em estabelecimento e domiciliar; módulos opcionais conforme atividade, sem exigir estrutura de loja de autônomos.
+- Cadastro de tutores vinculados a múltiplos animais, identificação, porte, raça, idade, peso e observações simples de cuidados, comportamento e restrições relatadas; histórico operacional, sem prontuário clínico, diagnóstico ou prescrição.
+- Agenda manual e online por link próprio, serviços e preços/duração por porte, pelagem e complexidade, adicionais, orçamento e autorização antes de alterações de preço; horários, capacidade, recursos, deslocamentos, cancelamento, lista de espera e prevenção de conflitos.
+- Banho e tosa com três estados internos: recebido, em banho/tosa, finalizado; horários e responsável, registro separado de retirada. Notificação opcional única ao tutor quando pronto, via WhatsApp oficial do estabelecimento, com saldo do pacote quando aplicável. Sem fotos durante atendimentos nem acompanhamento em tempo real pelo tutor.
+- Táxi Dog: atribuição em dois toques, agenda de busca e entrega, motorista, identificação do pet, endereço, orientações, pessoa responsável pelo recebimento, horários, taxas, ocorrências e fechamento. Acesso restrito e proteção de dados.
+- Mensalistas, planos familiares, benefícios, baixa automática, cobrança recorrente e inadimplência conforme docs/MODULO-PET-MENSALISTAS.md. Venda recorrente de rações e produtos, recompra, assinatura autorizada e reserva de estoque conforme docs/MODULO-PET-VENDA-RECORRENTE.md.
+- Estoque simplificado padrão e avançado opcional: venda por peso (quantidades decimais com precisão definida), unidade e embalagem; conversão automática, código de barras, lotes e validade com aviso simples, alerta de reposição aos 70%, movimentos auditáveis e custos opcionais. PDV, abertura/fechamento de caixa conforme atividade, financeiro, conciliação e pagamentos Asaas homologados.
+- Loja virtual própria, catálogo, carrinho, retirada, delivery próprio, frete, disponibilidade e horários; reaproveitar módulos comuns. Marketplace opcional de estabelecimentos reais, filtros de região, serviços e disponibilidade, avaliações; QR Code e NFC, fidelização, equipe, permissões, comissões, relatórios e mensageria oficial com consentimento e limites de consumo.
+- Excluídos: hotel, creche, prontuário veterinário, fotos durante atendimento e acompanhamento em tempo real pelo tutor. Não criar módulos adicionais de segurança animal ou hospedagem; manter observações simples e registro operacional necessário.
+- Testes obrigatórios: carga geral de 200 usuários, carga de estoque, venda fracionada, agenda e capacidade concorrentes, mensalistas e assinaturas, pagamentos e webhooks idempotentes, transporte, notificações e isolamento multiempresa. Homologação isolada sem cobranças reais.
+- Preço base R$ 29,90/mês, custos variáveis controlados separadamente. Lançamento somente após implementação e homologação de todo o escopo aprovado.

@@ -21,3 +21,6 @@ Status: requisitos abaixo aprovados pelo usuário em 02/12/2026; implementação
 - Página pública mobile-first com identidade da oficina, horário e situação de atendimento, consulta de OS em destaque acima da dobra, dois modos de verificação (placa/celular), serviços, agendamento/orçamento, contato WhatsApp, endereço e horários. Não colocar dashboard financeiro/administrativo na página pública.
 - Após consulta, tela objetiva de status, previsão e, após autorização adequada, orçamento, peças, valores, recibo, garantia e pagamento. Acesso por link direto evita digitação desnecessária; não exigir interação digital.
 - Testes: acessibilidade com idosos, consulta por placa e telefone sem cadastro, enumeração e revogação, orçamento concorrente/versionado, atualização de previsão, recibo parcial/integral/estorno, deduplicação de notificações, isolamento multiempresa e carga. Homologação sem cobranças reais.
+
+## Identidade visual — opções aprovadas
+- Disponibilizar quatro estilos de página pública da oficina: Industrial (preto/laranja), Premium (azul-marinho/prata), Clean (branco/azul) e Esportivo (preto/vermelho). Personalizar logo, banner, cores e informações comerciais, preservando acessibilidade e destaque da consulta de OS. Estilos são opções do proprietário, não páginas independentes. Implementação pendente.

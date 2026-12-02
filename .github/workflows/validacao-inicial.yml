@@ -1,0 +1,45 @@
+# Validação oficial inicial da Etapa 1 enquanto o lockfile ainda não existe.
+# Não publica o app, não altera a main e não substitui o CI regular.
+name: Validação inicial da Etapa 1
+on:
+  push:
+    branches: [etapa-1-estabilizacao]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  validar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+      - name: Instalar dependências e gerar lockfile
+        run: |
+          if [ -f package-lock.json ]; then
+            npm ci
+          else
+            npm install --no-audit --no-fund
+          fi
+      - name: Guardar lockfile para commit posterior
+        uses: actions/upload-artifact@v4
+        with:
+          name: package-lock
+          path: package-lock.json
+          if-no-files-found: error
+      - name: Validar tipos, lint, unidades e build
+        run: npm run check
+      - name: Instalar Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Testar fluxos completos
+        run: npm run test:e2e
+      - name: Guardar relatório de falhas
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: relatorio-playwright-inicial
+          path: playwright-report
+          if-no-files-found: ignore
+          retention-days: 7

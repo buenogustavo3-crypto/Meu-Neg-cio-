@@ -14,13 +14,13 @@ export default function NexoraHome() {
   const [selected, setSelected] = useState<number>(0);
   const current = segments[selected];
   useEffect(() => {
-    document.title = 'Nexora by Zênite — Gestão para quem empreende';
+    document.title = 'Nexora — Gestão para quem empreende';
   }, []);
   return (
     <div className="nx-home">
       <a className="nx-skip" href="#nx-main">Ir ao conteúdo</a>
       <header className="nx-header nx-wrap">
-        <a href="#inicio" className="nx-brand" aria-label="Nexora by Zênite, início"><span className="nx-symbol" aria-hidden="true">✳</span><span>nexora<span className="nx-dot">.</span><small>BY ZÊNITE</small></span></a>
+        <a href="#inicio" className="nx-brand" aria-label="Nexora, início"><span className="nx-symbol" aria-hidden="true">✳</span><span>nexora<span className="nx-dot">.</span></span></a>
         <nav aria-label="Navegação principal"><a href="#segmentos">Segmentos</a><a href="#recursos">Recursos</a><a href="#planos">Plano</a></nav>
         <a className="nx-outline" href="/">Abrir demonstração ↗</a>
       </header>
@@ -56,7 +56,7 @@ export default function NexoraHome() {
         </section>
         <section id="planos" className="nx-wrap nx-plan"><div><p className="nx-kicker">03 / ACESSÍVEL POR NATUREZA</p><h2>Grandes possibilidades.<br/>Preço de pequeno negócio.</h2><p>Preço base planejado. Mensagens e tarifas de pagamento terão condições próprias. A contratação será habilitada após a homologação.</p></div><div className="nx-price"><small>ASSINATURA BASE</small><strong>R$ 29,90<span>/mês</span></strong><a className="nx-primary" href="#segmentos">Explore seu segmento ↗</a></div></section>
       </main>
-      <footer className="nx-wrap nx-footer"><strong>nexora. <small>BY ZÊNITE</small></strong><span>Uma solução Zênite · Prévia de desenvolvimento</span><a href="#inicio">Voltar ao início ↑</a></footer>
+      <footer className="nx-wrap nx-footer"><strong>nexora. </strong><span>Prévia de desenvolvimento</span><a href="#inicio">Voltar ao início ↑</a></footer>
     </div>
   );
 }

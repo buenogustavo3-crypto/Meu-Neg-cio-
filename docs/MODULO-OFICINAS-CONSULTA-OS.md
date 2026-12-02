@@ -1,0 +1,17 @@
+# Oficinas — consulta de OS pelo cliente e proposta fiscal
+
+Status: preferências do usuário registradas em 02/12/2026; sem aprovação integral do painel. Propostas adicionais abaixo sujeitas a validação. Implementação pendente.
+
+## Requisitos solicitados
+- Atender oficinas de motos e carros; cliente não precisa criar conta na plataforma para consultar atendimento.
+- Página única por oficina com área destacada de pesquisa de OS, número curto e fácil de informar, interface acessível para idosos; orçamento, peças a trocar, estimativa de entrega, valores e documentos fiscais quando disponíveis.
+- Emissão fiscal integrada conforme configuração e obrigações do estabelecimento.
+
+## Propostas técnicas
+- Número sequencial por oficina, não reutilizado; não usar número de OS como segredo. Consulta básica com OS e últimos quatro dígitos do telefone, rate limiting e resposta genérica; informações mínimas sem dados pessoais/valores/documentos. Link individual de alta entropia, expirável/revogável e verificação adicional quando necessário para acesso detalhado, aprovação de orçamento e documentos fiscais. Prevenir enumeração, acesso cruzado, indexação, vazamento de tokens e abuso. Alternativa de atendimento humano e comprovante impresso com OS e QR protegido.
+- Página responsiva com linguagem simples, letras grandes, contraste, acessibilidade por teclado/leitor de tela e botões claros; acesso via mensagem do WhatsApp oficial da oficina, sem aplicativo obrigatório. Mensagem e link somente ao contato autorizado; não exigir e-mail ou senha para consulta.
+- Área protegida: veículo, status, previsão de entrega atualizada, orçamento discriminado, quantidade e preço de peças, mão de obra, descontos, sinal, saldo, itens propostos/aprovados/substituídos, comprovantes, documentos fiscais autorizados, garantia e contato. Informar atraso e nova previsão, sem prometer prazo não confirmado.
+- Aprovação total ou parcial de orçamento por versão, respeitando dependências entre itens; orçamento complementar para alterações, aceite explícito com trilha auditável e alternativa presencial/telefone registrada pelo atendente com evidência. Sem executar serviços adicionais não autorizados. Disponibilizar cópia do orçamento aprovado.
+- NFS-e via API Asaas conforme elegibilidade/configuração fiscal e homologação; NF-e/NFC-e de mercadorias via provedor fiscal complementar quando aplicável; separar documentos de recibos. Não presumir enquadramento tributário, não emitir sem dados e autorização/configuração adequados; estados de emissão, rejeição, cancelamento/substituição, webhook idempotente e acesso protegido a documento autorizado. Permitir anexar nota emitida externamente. Custos de emissor e regras fiscais a validar; habilitação da integração não substitui obrigação legal.
+- Ideias para aprovação: impressão de OS/orçamento e resumo final, histórico por veículo, registro de retirada, motivo e nova previsão em atraso, alertas pontuais, registro de peça devolvida ao cliente se aplicável, garantia vinculada à OS, fila de orçamentos pendentes, autorização presencial assistida. Não exigir interação digital do cliente.
+- Aceite proposto: testes com idosos, pesquisa e consulta sem conta, privacidade contra enumeração, validade e revogação de links, orçamento concorrente/versionado, atualização de previsão, emissão fiscal em homologação, pagamentos e webhooks duplicados, isolamento multiempresa e carga.

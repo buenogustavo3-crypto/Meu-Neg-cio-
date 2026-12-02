@@ -4,7 +4,7 @@ Status: requisitos de implementação; não ativos em produção.
 
 ## Modelo comercial obrigatório
 - Plataforma exclusivamente paga, sem plano Free permanente. Cadastro sem convite direciona à contratação de um plano; acesso operacional depende de assinatura ativa ou teste promocional válido.
-- Planos, preços e periodicidades administráveis pela Zênite; valores finais ainda sujeitos à definição. Cobrança e confirmação pelo Asaas; não conceder acesso operacional com pagamento pendente ou não confirmado.
+- Preço base aprovado de R$ 29,90/mês. Planos adicionais, preços e periodicidades administráveis pela Zênite; demais valores ainda sujeitos à definição. Cobrança e confirmação pelo Asaas; não conceder acesso operacional com pagamento pendente ou não confirmado.
 - Após expiração do teste ou assinatura, bloquear operações no servidor, manter os dados protegidos e permitir acesso restrito à contratação, regularização, suporte e exportação. Política de retenção a definir; não excluir dados automaticamente.
 - Lembretes de expiração sugeridos para 3 dias e 1 dia antes, respeitando preferências e consentimento. Reativação após confirmação autenticada e idempotente do pagamento.
 
